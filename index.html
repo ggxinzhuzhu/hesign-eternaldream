@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><title>Hesign Eternal Dream</title><link rel="icon" type="image/png" href="icon.png"><link rel="apple-touch-icon" href="logo.png"><meta property="og:title" content="Hesign Eternal Dream"><meta property="og:image" content="https://ggxinzhuzhu.github.io/hesign-eternaldream/logo.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+<link rel="stylesheet" href="ui.css">
+<style>
+/* 只属于地球首页的排版；颜色、圆角、按钮、卡片在 ui.css */
+html,body{height:100%}body{overflow:hidden}
+#v{position:fixed;inset:0}#v canvas{display:block;touch-action:none;cursor:grab}#v canvas:active{cursor:grabbing}body.pick #v canvas{cursor:crosshair}body.pick .lb{pointer-events:none}
+#sp{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#sp .p{fill:none;stroke-width:4.5;stroke-linecap:round}#sp .r{fill:none;stroke:#e2d2b4;stroke-width:3.5;stroke-linecap:round}@media(prefers-reduced-motion:no-preference){#sp .b{animation:bob 7s ease-in-out infinite alternate}#sp g:nth-child(2n) .b{animation-duration:9s;animation-direction:alternate-reverse}}@keyframes bob{from{translate:0 -4px}to{translate:0 4px}}
+#ld{position:fixed;inset:0;display:grid;place-items:center;z-index:1;color:var(--sub)}
+/* 引线和标签：黑线白框 */
+#ln{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}#ln path{fill:none;stroke:#1c1f21;stroke-width:1.3;stroke-linecap:round}#ln circle{stroke:#1c1f21;stroke-width:1.3}
+.lb{position:fixed;left:0;top:0;z-index:2;min-height:0;padding:5px 12px 6px;border:1px solid #1c1f21;border-radius:13px;background:#fff;color:var(--ink);font-size:14px;font-weight:500;line-height:19px;white-space:nowrap;text-align:center;text-decoration:none}.lb:hover{background:#f1f4f5}
+.lb small{display:block;font-size:12px;font-weight:400;line-height:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.lb.ph{display:grid;grid-template-columns:54px auto;column-gap:10px;padding:5px 14px 5px 5px;text-align:left;align-items:end}.lb.ph img{grid-row:1/3;border-radius:9px;object-fit:cover}.lb.ph small{align-self:start}
+/* 左侧：图标栏、标题、地点卡片 */
+#r{position:fixed;left:20px;top:20px;z-index:4;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:32px}
+#r button{position:relative;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center}#r span{position:absolute;left:58px;top:50%;translate:0 -50%;padding:5px 12px;border-radius:99px;background:var(--pill);color:#fff;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}#r button:hover span,#r button:focus-visible span{opacity:1}
+#t{position:fixed;left:98px;top:20px;height:52px;z-index:3;pointer-events:none;display:flex;align-items:center;gap:10px}#t img{display:block;height:48px;width:auto}h1{margin:0;font-size:34px;font-weight:300;line-height:1.15;letter-spacing:-.01em}
+#l{position:fixed;left:98px;top:84px;width:232px;max-height:calc(100% - 104px);z-index:3;display:flex;flex-direction:column;padding:14px 8px 8px}
+.n{display:flex;align-items:baseline;gap:8px;margin:0 12px 8px;color:var(--sub);font-size:14px}.n b{font-size:44px;font-weight:300;line-height:1;color:var(--ink);letter-spacing:-.03em}
+#ls{list-style:none;margin:0;padding:0;display:grid;gap:2px;overflow:auto;scrollbar-width:thin}#ls li{display:flex;align-items:center}
+#ls .o{flex:1;display:flex;gap:11px;align-items:center;text-align:left;min-height:42px;padding:0 12px;font-weight:450;border-radius:99px}#ls i{width:10px;height:10px;border-radius:50%;background:var(--k);flex:none}#ls span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ls small{margin-left:auto;font-size:13px;color:var(--sub);flex:none}
+#ls .o[aria-pressed=true]{background:var(--pill);color:#fff}#ls .o[aria-pressed=true] small{color:#ffffffb8}#ls .x{position:static;flex:none;width:40px;padding:0;font-size:19px;font-weight:300;color:var(--sub)}
+#l:has(#ls:empty){visibility:hidden}
+/* 右侧：地点详情 */
+#i{position:fixed;right:20px;bottom:20px;width:300px;padding:20px;z-index:4;max-height:calc(100% - 40px);overflow:auto}#i h2{margin:12px 0 0;font-size:32px;font-weight:300;line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}#ic{margin:4px 0 0;font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}#ip{margin:10px 0 0;font-size:15px;color:var(--sub)}#i p:empty,#ik:empty{display:none}#ik+h2{padding-right:0}#ig{display:grid;gap:8px;margin-top:16px}#ig:empty{display:none}
+#ig.ts{grid-template-columns:repeat(3,1fr);max-height:300px;overflow:auto}#ig.ts .go{grid-column:1/-1;margin-top:4px}.th{padding:0;min-height:0;border-radius:14px;overflow:hidden;aspect-ratio:3/4}.th img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .3s}.th:hover img{scale:1.04}
+#m{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:0 8px 0 20px;min-height:48px;border-radius:99px;display:flex;align-items:center;gap:4px;z-index:6;white-space:nowrap;background:var(--pill);color:#fff;font-size:15px}#m:has(#mx[hidden]){padding-right:20px}#m button{color:#fff;text-decoration:underline;text-underline-offset:4px}#m button:hover{background:#ffffff1f}
+/* 地名册 */
+#bd{width:min(520px,calc(100% - 24px))}#bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:18px}#bs div{padding:14px;border-radius:18px;background:color-mix(in srgb,var(--k) 34%,#fff)}#bs b{display:block;font-size:36px;font-weight:300;line-height:1;letter-spacing:-.02em}#bs span{display:block;margin-top:6px;font-size:14px}
+#bl h3{margin:22px 4px 6px;font-size:14px;font-weight:450;color:var(--sub)}#bl ul{list-style:none;margin:0;padding:4px;border-radius:20px;background:#fff9}#bl li button{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:baseline;width:100%;padding:10px 12px;text-align:left;border-radius:16px}#bl i{width:10px;height:10px;border-radius:50%;background:var(--k)}#bl b{font-size:16px;font-weight:500}#bl small{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}#bl em{grid-column:2/-1;font-style:normal;font-size:14px;color:var(--sub)}
+/* 照片大图 */
+#pv{width:min(600px,calc(100% - 24px));padding:12px;overflow:hidden}#pv[open]{display:flex;flex-direction:column;gap:10px}#pi{flex:1;min-height:0;max-width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;border-radius:18px;touch-action:pan-y;user-select:none;-webkit-user-drag:none}#pv .x{right:20px;top:20px;background:#ffffffd9}.pc{display:flex;align-items:center;gap:10px}.pc p{flex:1;margin:0;text-align:center;font-weight:500;line-height:1.4}.pc small{display:block;font-weight:400;font-size:14px;color:var(--sub)}.pc .r{width:46px;height:46px;padding:0;flex:none;border-radius:50%;background:#fff;font-size:22px;font-weight:300;line-height:1}
+@media(max-width:899px){
+ #t{left:16px;top:10px;height:42px;gap:8px}#t img{height:40px}h1{font-size:26px}
+ #l{left:0;right:0;top:56px;width:auto;padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:0}.n{position:fixed;right:20px;top:18px;margin:0;gap:5px}.n b{font-size:26px}
+ #ls{display:flex;gap:6px;overflow-x:auto;padding:0 16px 4px;scrollbar-width:none}#ls::-webkit-scrollbar{display:none}#ls li{flex:none}#ls .o{gap:8px;padding:0 15px 0 13px;background:var(--card);border:1px solid var(--edge)}#ls small{display:none}#ls .o[aria-pressed=true]{border-color:transparent}#ls .x{width:40px;min-height:40px}
+ #r{left:12px;right:12px;top:auto;bottom:max(12px,env(safe-area-inset-bottom));flex-direction:row;padding:6px;border-radius:30px}#r button{flex:1;width:auto;height:52px;border-radius:24px;align-content:center;gap:2px}#r span{position:static;translate:none;padding:0;background:none;color:inherit;font-size:12px;line-height:15px;opacity:1}
+ #i{left:12px;right:12px;bottom:calc(max(12px,env(safe-area-inset-bottom)) + 74px);width:auto;padding:16px;max-height:50%}#i h2{font-size:26px;margin-top:8px}#ic{margin-top:2px}#ip{margin-top:4px}#ig{margin-top:12px}#ig:not(.ts):has(.go+.go){grid-template-columns:1fr 1fr}#ig.ts{grid-template-columns:repeat(4,1fr)}#ik{position:absolute;right:62px;top:20px}
+ .lb{padding:4px 9px 5px;font-size:13px;line-height:17px;border-radius:12px}.lb.sm{padding:6px 11px}
+ #m{bottom:auto;top:112px}
+}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="g1"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c5 5.2 5 11.2 0 16.4M12 3.8c-5 5.2-5 11.2 0 16.4"/></g><g id="g2"><path d="M12 6.6C10 5.2 7.4 4.8 4.4 5v13c3-.2 5.600.2 7.600 1.600 2-1.400 4.600-1.800 7.600-1.600V5c-3-.2-5.600.2-7.600 1.600zM12 6.600v13"/></g><g id="g3"><path d="M12 20.300c4-4.200 6-7.200 6-10a6 6 0 0 0-12 0c0 2.800 2 5.800 6 10zM12 7.800v5M9.500 10.300h5"/></g><g id="g4"><rect x="8.500" y="8.500" width="11" height="11" rx="3"/><path d="M15.500 8.500V7a2.500 2.500 0 0 0-2.500-2.500H7A2.500 2.500 0 0 0 4.500 7v6A2.500 2.500 0 0 0 7 15.500h1.500"/></g></defs></svg>
+<div id="ld" role="status">正在画地球…</div>
+<svg id="sp" aria-hidden="true"></svg><div id="v" role="img" aria-label="三维地球，标出住过、去过的城市和设计作品"></div><svg id="ln" aria-hidden="true"></svg><div id="lbs"></div>
+<header id="t"><img src="logo-head.png" alt="" height="48"><h1>Hesign Eternal Dream</h1></header>
+<nav id="r" class="card" aria-label="功能"><button id="hm" aria-label="回到地球"><svg class="ico"><use href="#g1"/></svg><span aria-hidden="true">地球</span></button><button id="bk" aria-label="地名册"><svg class="ico"><use href="#g2"/></svg><span aria-hidden="true">地名册</span></button><button id="add" aria-label="添加城市"><svg class="ico"><use href="#g3"/></svg><span aria-hidden="true">添加城市</span></button><button id="cp" aria-label="复制名单"><svg class="ico"><use href="#g4"/></svg><span aria-hidden="true">复制名单</span></button></nav>
+<nav id="l" class="card" aria-label="地点"><p class="n"><b id="nn"></b>个地点</p><ul id="ls"></ul></nav>
+<aside id="i" class="card" hidden aria-live="polite"><button class="x" id="ix" aria-label="回到地球">×</button><span class="tag" id="ik"></span><h2 id="in"></h2><p id="ic"></p><p id="ip"></p><div id="ig"></div></aside>
+<div id="m" role="status" hidden><span id="mt"></span><button id="mx">取消</button></div>
+<dialog id="dg" class="card" aria-labelledby="dh"><button class="x" id="dx" aria-label="关闭">×</button><h2 id="dh">添加我的城市</h2><form id="f"><label for="q">城市名称<input id="q" list="dl" autocomplete="off" maxlength="30" placeholder="例如：米兰"></label><datalist id="dl"></datalist><label for="k">我和这里<select id="k"><option>去过</option><option>上学</option><option>留学</option><option>住过</option></select></label><p id="er" role="alert" hidden></p><button class="pr">放到地球上</button></form><p class="d">名单只存在这台设备上。复制后发给 Claude，就能正式加进来。</p></dialog>
+<dialog id="bd" class="card" aria-labelledby="bh"><button class="x" id="bx" aria-label="关闭">×</button><h2 id="bh">我的地名册</h2><div id="bs"></div><div id="bl"></div></dialog>
+<dialog id="pv" class="card" aria-label="旅行照片"><button class="x" id="px" aria-label="关闭">×</button><img id="pi" alt=""><div class="pc"><button class="r" id="pa" aria-label="上一张">‹</button><p><span id="pt"></span><small><span id="pd"></span>　<span id="pn"></span></small></p><button class="r" id="pb" aria-label="下一张">›</button></div></dialog>
+<script src="three.min.js"></script><script src="land.js"></script><script src="rivers.js"></script><script src="places.js"></script><script src="models.js"></script><script src="app.js"></script></body></html>

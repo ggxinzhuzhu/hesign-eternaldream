@@ -1,0 +1,22 @@
+/* 地球online 共用界面：纯灰底 #e4e4e4、半透明白卡片、大圆角、细字体、黑色胶囊表示选中，彩色只做小面积点缀 */
+@font-face{font-family:Urbanist;src:url(urbanist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:light;
+ --bg:#e4e4e4;--card:#ffffffa8;--edge:#ffffffcc;--ink:#24282b;--sub:#5f676b;--line:#24282b14;--pill:#282c2f;
+ --sage:#c5d6c9;--mist:#c6d7e1;--sand:#ead9b6;--blush:#e8cdc5;--lilac:#d4cfe0;--stone:#d3d0c8;
+ --r-card:26px;--r-in:16px;--blur:blur(24px) saturate(1.15);--fx:0 10px 40px #0000001a;
+ --font:Urbanist,"PingFang SC","HarmonyOS Sans SC","MiSans","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{background:var(--bg)}body{margin:0;color:var(--ink);font:400 16px/1.5 var(--font);background:var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;min-height:44px;padding:0 14px;border-radius:99px;cursor:pointer;transition:background .15s}button:hover{background:#24282b0f}:focus-visible{outline:2px solid #4d7f99;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:var(--r-card);box-shadow:var(--fx);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.on,.on:hover{background:var(--pill);color:#fff}
+.ico{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;padding:3px 12px;border-radius:99px;font-size:13px;line-height:20px;background:color-mix(in srgb,var(--k,#d3d0c8) 55%,#fff)}
+.x{position:absolute;right:12px;top:12px;width:42px;min-height:42px;padding:0;border-radius:50%;font-size:22px;font-weight:300;line-height:1}
+/* 主按钮黑色，次按钮白色 */
+.pr,.go{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 20px;border-radius:99px;background:var(--pill);color:#fff;font-weight:450;text-decoration:none;transition:background .15s}.pr:hover,.go:hover{background:#43494d}.pr{width:100%;justify-content:center}
+.go::after{content:"";width:8px;height:8px;border:solid;border-width:1.4px 1.4px 0 0;rotate:45deg;flex:none;margin-left:10px}.go+.go{background:#fff;color:var(--ink)}.go+.go:hover{background:#eef1f2}
+dialog{color:inherit;width:min(400px,calc(100% - 24px));max-height:calc(100% - 24px);padding:26px;overflow:auto}dialog.card{background:#f3f4f5e6}dialog::backdrop{background:#00000040}dialog h2{margin:0 48px 0 0;font-size:30px;font-weight:300;line-height:1.2;letter-spacing:-.01em}
+label{display:block;margin-top:18px;font-size:14px;color:var(--sub)}input,select,textarea{display:block;width:100%;min-height:50px;margin-top:6px;padding:0 16px;border:1px solid var(--line);border-radius:var(--r-in);background:#fff;color:var(--ink);font-size:16px}textarea{padding:12px 16px;height:110px}
+form .pr{margin-top:22px}#er{margin:12px 0 0;font-size:14px;color:#9a4636}.d{margin:14px 0 0;font-size:14px;color:var(--sub)}
