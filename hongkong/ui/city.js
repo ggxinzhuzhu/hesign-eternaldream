@@ -17,6 +17,7 @@ land:[
 {n:'青马大桥',en:'Tsing Ma Bridge',at:'青马大桥',img:'tsingma',ic:'route',h:215},
 {n:'李兆基建筑学大楼',en:'CUHK School of Architecture',at:'李兆基建筑学大楼',img:'cuhkarch',ic:'land',h:44,tip:'在香港中文大学校园里，港铁大学站附近。这是教学楼，内部一般不对游客开放，看外观就好。'},
 {n:'海角潮音',en:'Tidal Edge',at:'海角潮音',img:'tidal',ic:'land',mark:'lighthouse',h:24,tip:'廖先生的设计方案，不是现实中的景点。靠近后可以切到“步行”，走进访客中心和露天剧场。'},
+{n:'不知道哪个bro的room',en:'Some Bro’s Room',ll:[22.3303,114.1622],img:'bro',ic:'home',h:40,zh:'廖先生设计的小房间，屋里约四平方米，有飘窗、铁窗花和装窗口式空调的洞。',tip:'位置是暂定的，先放在深水埗，不是现实中的住址。',go:'走进小屋',url:'../bro-room/'},
 {n:'天坛大佛',en:'Tian Tan Buddha',at:'天坛大佛',img:'buddha',ic:'land',h:42,tip:'从东涌坐昂坪 360 缆车约 25 分钟，再走 268 级台阶到佛像脚下。缆车 2027 年 1 月 12 日到 15 日停运检修。',url:'https://www.discoverhongkong.com/eng/interactive-map/ngong-ping-360.html'},
 {n:'香港迪士尼乐园',en:'Hong Kong Disneyland',at:'香港迪士尼',img:'disney',ic:'star',h:55}],
 routes:[

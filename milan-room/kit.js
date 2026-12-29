@@ -9,7 +9,7 @@ export function canvasTex(w, h, draw, rx = 0, ry = 0) {
   if (rx) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); }
   return t;
 }
-const dec = (b, A) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new A(u.buffer); };
+const dec = (b, A) => { if (typeof b !== 'string') return new A(b.buffer.slice(0)); const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new A(u.buffer); };
 // kit.json 里的一个零件：按材质分组的网格，贴图坐标按朝向投影，1 单位 = 1 米
 export function kitMeshes(list) {
   return list.map(e => {

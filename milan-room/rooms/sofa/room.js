@@ -10,7 +10,7 @@ const DOOR = [.38, 1.265, 2.14];                // 门洞 x0, x1, 高
 const WIN = [.76, 2.05, .88, 2.69];             // 窗洞 y0, y1, z0, z1
 
 export const info = {
-  kit: new URL('./kit.json', import.meta.url),
+  kit: 'rooms/sofa/kit.bin',
   size: [L, W, H],
   center: [2.03, 1.8, .75],
   walkStart: {pos: [1.05, 1.5, 1.62], yaw: 28, pit: -8},

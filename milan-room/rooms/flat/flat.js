@@ -1,7 +1,7 @@
 // 整套小屋的墙、地、门、窗，以及沙发卧室以外四个空间。位置来自平面图，材质、颜色和高度是推定的。
 import {V, D, canvasTex, rng} from '../../kit.js';
 import {H, LOW} from '../index.js';
-export const kitURL = new URL('./kit.json', import.meta.url);
+export const kitURL = 'rooms/flat/kit.bin';
 const E = .236, X1 = 3.905, B = -1.72, DH = 2.044;
 // 门洞和窗洞：沿墙的起止、下沿、上沿
 const DO = {sofa: [.364, 1.213, 0, DH], kit: [-1.31, -.505, 0, DH], piano: [-2.69, -1.87, 0, DH], bath: [-1.01, -.19, 0, DH], entry: [-1.505, -.68, 0, 2.08]};

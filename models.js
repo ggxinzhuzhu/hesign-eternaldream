@@ -111,10 +111,18 @@ const MINI={
   for(const[x,z]of[[-.75,.02],[-.5,-.6],[-.1,-.62],[.25,-.7],[.62,-.52],[.8,-.2],[-.75,-.35]])tree(b,x,.03,z,.055,.2);
   sail(b,.35,.05,.78,.3,.95);
   return[b,w]},
- // 普西亚诺湖边的老楼改造：石墙老楼、深色金属阁楼、西端玻璃大厅、东北角新体量，前面是广场和湖滨公园
+ // 普西亚诺湖边山脚下的老楼改造：石墙老楼、深色金属阁楼、西端玻璃大厅、东北角新体量，前面是广场和湖滨公园
  casa(){const b=new Batch,w=new Batch,P=.03,K='#3f4448',S='#d9c7a2',W='#c08a52';tile(b,'#a08c6c');b.add(cyl,'#9fb27a',0,0,0,1,P,1);
+  // 地形（伦巴第 5 米数据）：西边湖岸最低，缓坡上到老楼，东边几乎平，东北有一座带房子的小山坡，北面背后是 Cornizzolo 山。H 是比湖岸高多少
+  const ss=(v)=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)},SH=[[-1,-.32],[-.6,-.47],[-.2,-.72],[.2,-.79],[.733,-.68],[1,-.6]],xs=z=>{let k=0;while(k<4&&z>SH[k+1][0])k++;const a=SH[k],c=SH[k+1];return a[1]+(c[1]-a[1])*(z-a[0])/(c[0]-a[0])};
+  const H=(x,z)=>{const s=xs(z)+.015;return .11*ss((x-s)/Math.max(.1,-.36-s))+.03*ss((x-.7)/.24)+.25*ss(1.12-Math.hypot(x-.76,(z+.56)*1.1)/.36)};
+  {const g=[],I=[],k_=[],N=120,M=44,q=(i,k)=>{const r=k/M*.988,a=i/N*Math.PI*2,x=Math.cos(a)*r,z=Math.sin(a)*r;return[x,P+H(x,z)+.0005,z]};for(let i=0;i<=N;i++)for(let k=0;k<=M;k++){g.push(...q(i%N,k));if(i<N&&k<M){const n=i*(M+1)+k,o=n+M+1;I.push(n,o+1,n+1);if(k)I.push(n,o,o+1)}}for(let i=0;i<N;i++){const a=q(i,M),c=q(i+1,M);k_.push(...a,...c,c[0],P,c[2],...a,c[0],P,c[2],a[0],P,a[2])}
+   const G=new T.BufferGeometry,K=new T.BufferGeometry;G.setAttribute('position',new T.Float32BufferAttribute(g,3));G.setIndex(I);G.computeVertexNormals();K.setAttribute('position',new T.Float32BufferAttribute(k_,3));K.computeVertexNormals();b.add(G,'#9fb27a').add(K,'#!a3c4ad')}
+  // 之后加的东西都放到坡上：mode 是数字就整体抬高，是 H 就逐点贴着坡
+  let mode=0;for(const t of[b,w]){const add=t.add;t.add=function(...a){const n=this.p.length;add.apply(this,a);if(mode)for(let i=n;i<this.p.length;i+=3)this.p[i+1]+=mode===H?H(this.p[i],this.p[i+2]):mode;return this}}
   const sh=new T.Shape;sh.moveTo(-.34,.94);sh.quadraticCurveTo(-.5,.5,-.72,.2);sh.quadraticCurveTo(-.8,-.2,-.68,-.733);sh.absarc(0,0,1,Math.PI+.823,Math.PI-1.224,true);b.add(new T.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:false,curveSegments:90}).rotateX(-Math.PI/2),'#2f93ac',0,P,0);
-  const fan=new T.Shape;fan.moveTo(.86,.02);fan.absarc(.62,.04,.98,Math.PI*.82,Math.PI*1.2,false);fan.lineTo(.8,-.42);b.add(new T.ExtrudeGeometry(fan,{depth:.006,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),'#d9cbb0',0,P,0);
+  for(const[x,z,r,h]of[[-.02,-.66,.33,.8],[.2,-.68,.32,.62],[.4,-.7,.27,.46]])b.add(cone,'#!a9ccb4',x,P,z,r,h,r*.84,x*7);
+  mode=.11;const fan=new T.Shape;fan.moveTo(.86,.02);fan.absarc(.62,.04,.98,Math.PI*.82,Math.PI*1.2,false);fan.lineTo(.8,-.42);b.add(new T.ExtrudeGeometry(fan,{depth:.006,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2),'#d9cbb0',0,P,0);
   // 老墙和窗、金属阁楼
   const x0=-.14,x1=.62,z=-.1,d=.3,y1=P+.17,L=x1-x0,cx=(x0+x1)/2;b.add(box,S,cx,P,z,L,.17,d);
   b.add(box,'#!cfc7ba',cx,P,z,L+.012,.016,d+.012).add(box,'#!f6f1e6',cx,P+.088,z,L+.006,.006,d+.006);
@@ -132,7 +140,8 @@ const MINI={
   b.add(box,'#aaa59b',.62,P,-.27,.2,.17,.2).add(box,'#8d6a4c',.62,P+.17,-.27,.17,.005,.17).add(box,'#e9e6dd',.723,P+.04,-.27,.006,.11,.16);
   for(let i=0;i<5;i++)b.add(box,'#c4beb1',.18+i*.07,P,-.31,.07,.018+i*.018,.1);
   // 两个水池、空中步道、骑行道和活动区
-  for(const[x,q,r,t]of[[-.5,.12,.1,.08],[-.44,-.34,.075,.055]])b.add(cyl,'#4aa3ad',x,P,q,r,.008,t);
+  for(const[x,q,r,t]of[[-.5,.12,.1,.08],[-.44,-.34,.075,.055]]){mode=H(x,q)+.004;b.add(cyl,'#!d9e4d2',x,P-.03,q,r*1.15,.03,t*1.15);b.add(cyl,'#4aa3ad',x,P,q,r,.004,t)}
+  mode=H;
   // 空中步道：一条顺滑的木板带，两侧细栏杆
   {const at=t=>[-.56+.13*Math.sin(t*5),.34-.86*t],nr=t=>{const x=.65*Math.cos(t*5),y=-.86,l=Math.hypot(x,y);return[-y/l,x/l]},N=60,e=(t,o)=>{const p=at(t),n=nr(t);return[p[0]+n[0]*o,p[1]+n[1]*o]},A=[],B=[];for(let i=0;i<=N;i++){A.push(e(i/N,.027));B.unshift(e(i/N,-.027))}
    b.add(new T.ExtrudeGeometry(new T.Shape([...A,...B].map(q=>new T.Vector2(q[0],-q[1]))),{depth:.01,bevelEnabled:false}).rotateX(-Math.PI/2),'#!e3c3ae',0,P+.05,0);
@@ -141,10 +150,11 @@ const MINI={
   // 小路和长椅
   {const g=(p,wd)=>b.add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>new V(q[0],0,q[1]))),50,wd,6).scale(1,.12,1),'#!f1e9d9',0,P+.001,0);g([[-.52,.36],[-.38,.5],[-.16,.6],[.1,.72],[.3,.9]],.017);g([[-.02,.42],[-.04,.55],[-.02,.68]],.014);
    for(const[x,q,r]of[[-.1,.27,0],[.1,.29,0],[.3,.27,0]])b.add(box,'#!d9b9a0',x,P+.014,q,.055,.005,.018,r).add(box,'#!c9cfd1',x-.02,P,q,.004,.014,.014,r).add(box,'#!c9cfd1',x+.02,P,q,.004,.014,.014,r)}
-  for(const[x,q,r]of[[-.3,.62,.13],[-.02,.74,.12]])b.add(cyl,'#c3cf86',x,P,q,r,.007,r);b.add(new T.SphereGeometry(1,8,5,0,Math.PI*2,0,Math.PI/2),'#dfe3e2',-.02,P,.74,.05,.045,.05);b.add(box,'#6d9ab8',.26,P,.42,.2,.008,.12);
+  mode=.11;for(const[x,q,r]of[[-.2,.62,.12],[.04,.76,.11]])b.add(cyl,'#c3cf86',x,P,q,r,.007,r);b.add(new T.SphereGeometry(1,8,5,0,Math.PI*2,0,Math.PI/2),'#dfe3e2',.04,P,.76,.05,.045,.05);b.add(box,'#6d9ab8',.26,P,.42,.2,.008,.12);
   // 镇上的房子
-  let n=0;for(const[x,q]of[[.5,.48],[.7,.36],[.64,.64],[.84,.14],[.87,-.1],[.4,.74],[.24,-.62],[.45,-.58],[.67,-.58],[.36,-.82],[.82,-.36]])house(b,w,x,q,.12+(n%3)*.012,['#e9c98c','#f0dcb4','#efe3cd'][n%3],['#b5532f','#a84a2c','#c0623a'][n++%3],n*.13-.5);
-  for(const[x,q]of[[-.08,.16],[.08,.17],[.24,.17],[.4,.17],[-.32,.28],[-.14,.46],[-.42,.44],[-.4,-.12],[-.3,-.5],[-.08,-.52],[-.5,-.62],[.1,-.46],[-.18,.84],[.14,.6],[-.3,-.74],[-.05,-.8],[-.62,-.1]])tree(b,x,P,q,.042,.16);
+  let n=0;for(const[x,q]of[[.5,.48],[.7,.36],[.64,.64],[.84,.14],[.87,-.1],[.4,.74],[.86,.36],[.66,-.55],[.8,-.5],[.74,-.4],[.9,-.32]]){mode=H(x,q);house(b,w,x,q,.12+(n%3)*.012,['#e9c98c','#f0dcb4','#efe3cd'][n%3],['#b5532f','#a84a2c','#c0623a'][n++%3],n*.13-.5)}
+  for(const[x,q]of[[-.08,.16],[.08,.17],[.24,.17],[.4,.17],[-.32,.28],[-.14,.42],[-.46,.44],[-.4,-.12],[-.28,-.4],[-.18,-.56],[-.56,.3],[.1,-.36],[-.14,.86],[.18,.6],[-.24,-.7],[.38,-.38],[-.62,-.1],[.74,.1],[.56,-.5],[.72,-.63],[.86,-.42],[.76,.52],[-.42,.68],[.94,.02]]){mode=H(x,q);tree(b,x,P,q,.042,.16)}
+  mode=0;
   sail(b,-.80,P+.012,.22,-.25,1);
   return[b,w]},
  // 莱科：湖在西南，雷塞戈内山的锯齿山脊在后，圣尼科洛钟楼在中间

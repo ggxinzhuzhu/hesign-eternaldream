@@ -3,7 +3,7 @@
 //   cat.pose('sit'); 每帧 cat.update(dt)。root 的 +x 是猫的前方，y 向上，单位米；与地图、房间无关。
 // 组件不 import three，由调用方传入，所以也能用在别的 three 版本里。
 export const POSES = ['stand', 'walk', 'sit', 'loaf', 'sleep'];
-const dec = (b, A) => { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new A(u.buffer); };
+const dec = (b, A) => { if (typeof b !== 'string') return new A(b.buffer.slice(0)); const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new A(u.buffer); };
 const F = (a, k) => Float32Array.from(a, v => v / k), lerp = (a, b, t) => a + (b - a) * t, D = Math.PI / 180;
 
 // 每个姿势：hy 臀高，hx 臀前后，pit 身体各段俯仰（度，正为抬头），leg 前后脚落点（相对站立时），foot 后脚掌俯仰，head 头的俯仰，tail 尾巴各节 [上下, 左右]
@@ -16,7 +16,7 @@ const P = {
 };
 
 export async function loadCat(T, url) {
-  const r = await fetch(url); if (!r.ok) throw Error('cat ' + r.status); return makeCat(T, await r.json());
+  return makeCat(T, await PK.get(url));
 }
 export function makeCat(T, J) {
   const root = new T.Group, g = new T.BufferGeometry, U = {uLid: {value: 0}, uLook: {value: new T.Vector2}, uPupil: {value: .5}}, col = dec(J.c, Uint8Array);

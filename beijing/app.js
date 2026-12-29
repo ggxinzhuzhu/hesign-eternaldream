@@ -8,15 +8,17 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;
 const touch=matchMedia('(pointer:coarse)').matches,small=innerWidth<=760;
 // 画质：手机少加载一些
 const Q={cells:touch?5:12,bld:touch?2600:5200,trees:touch?9000:26000,shadow:touch?1024:2048,px:Math.min(devicePixelRatio||1,touch?1.6:2)};
-const bin=s=>{const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer};
+const bin=s=>{if(typeof s!='string')return s.buffer.slice(0);const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u.buffer};
 const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 
 const CITYN='北京全市',WPX=660,HX=0,HY=26000,HD=small?330000:250000,HP_=60,CENT=['市中心',0,1200,9500,0,1350,900];
 /* ---------- 加载进度 ---------- */
-const LD={sz:{"base.json":1832166,"over.webp":1863226,"kit.json":1861117,"far.json":814718,"lines.json":931617,"landmarks.json":16271,"props.json":36295},got:{},show:0};
+const LD={sz:{"base.bin":584678,"kit.bin":357586,"far.bin":415122,"lines.bin":324845,"over0.webp":261724,"mask.webp":54250,"landmarks.json":16271,"props.json":36295},got:{},show:0};
 const tot=Object.values(LD.sz).reduce((a,b)=>a+b);
 function prog(v){LD.show=Math.max(LD.show,v);const p=$('lp');p.setAttribute('stroke-dasharray',LD.show.toFixed(1)+' 200');$('lx').textContent=Math.floor(LD.show)+'%';$('ld').setAttribute('aria-valuenow',Math.floor(LD.show))}
 async function get(f,as='json'){
+  const up=n=>{LD.got[f]=Math.min(LD.sz[f],(LD.got[f]||0)+n);prog(Object.values(LD.got).reduce((a,b)=>a+b,0)/tot*88)};
+  if(f.endsWith('.bin'))return PK.get(f,up);if(as=='blob')return new Blob(await PK.raw(f,LD.sz[f]?up:0));
   const r=await fetch(f);if(!r.ok)throw Error(f+' '+r.status);
   if(!LD.sz[f]||!r.body)return as=='json'?r.json():r.blob();
   const R=r.body.getReader(),C=[];let n=0;
@@ -84,11 +86,11 @@ function impostor(g,w,h){const S=new T.Scene(),m=new T.Mesh(g,new T.MeshLambertM
 const quad=(w,h,top)=>{const g=new T.BufferGeometry(),P=[],U=[],N=[],q=(a,b,c,d)=>{[a,b,c,a,c,d].forEach((p,i)=>{P.push(...p);U.push(...[[0,0],[1,0],[1,1],[0,0],[1,1],[0,1]][i]);N.push(0,.94,.34)})},x=w/2;if(top)q([-x,h,x],[x,h,x],[x,h,-x],[-x,h,-x]);else{q([-x,0,0],[x,0,0],[x,h,0],[-x,h,0]);q([0,0,x],[0,0,-x],[0,h,-x],[0,h,x])}g.setAttribute('position',new T.BufferAttribute(new Float32Array(P),3));g.setAttribute('uv',new T.BufferAttribute(new Float32Array(U),2));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(N),3));return g};
 return{lc,SK,wallT,TX,atlas,noBack,PL,TRH,TRW,impostor,quad}})();
 Object.assign(U,{G:{value:new T.Color()},wall:{value:DX.wallT},uF:{value:.45},leaf:{value:1},ska:{value:new T.Color()},skb:{value:new T.Color()},skc:{value:new T.Color()}});
-const sky=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:{a:U.ska,b:U.skb,s:U.sunD,c:U.skc,n:{value:0},G:U.G},
+const sky=new T.Mesh(new T.SphereGeometry(1,32,20),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,depthTest:false,uniforms:{a:U.ska,b:U.skb,s:U.sunD,c:U.skc,rw:{value:0},n:{value:0},G:U.G},
  vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*vec4(mat3(modelViewMatrix)*position,1.);gl_Position.z=gl_Position.w*.99999;}',
- fragmentShader:RGF+`uniform vec3 a,b,s,c,G;uniform float n;varying vec3 p;float h(vec2 q){return fract(sin(dot(q,vec2(12.99,78.23)))*43758.5);}float no(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-void main(){vec3 d=normalize(p);float y=max(d.y,0.);vec3 k=mix(b,a,pow(smoothstep(0.,.62,y),.62));float m=max(dot(d,s),0.);k+=c*(smoothstep(.99965,.99985,m)*mix(3.,.9,n)+pow(m,900.)*1.2*(1.-n)+pow(m,14.)*.2*(1.-n*.8));if(n>0.){vec3 sd=d*130.,sc=floor(sd);float sh=h(sc.xy+sc.z*17.3);vec3 sf=fract(sd)-.5;k+=n*step(.985,sh)*smoothstep(.22,.02,length(sf))*smoothstep(.02,.3,d.y)*(.4+fract(sh*831.))*.9;}vec2 q=d.xz/(y+.16)*1.5;float f=no(q)*.5+no(q*2.1)*.27+no(q*4.3)*.15+no(q*9.)*.08;k=mix(k,mix(b,vec3(1.),.45*(1.-n)),smoothstep(.52,.8,f)*smoothstep(.03,.25,y)*.62);k=mix(k,rgG(b),smoothstep(0.,.12,-d.y));k=mix(k,b,smoothstep(.62,.76,dot(b,vec3(.3,.59,.11))));gl_FragColor=linearToOutputTexel(vec4(k,1.));}`}));
-sky.renderOrder=-9;sky.frustumCulled=false;sc.add(sky);
+ fragmentShader:RGF+`uniform float rw;uniform vec3 a,b,s,c,G;uniform float n;varying vec3 p;float h(vec2 q){return fract(sin(dot(q,vec2(12.99,78.23)))*43758.5);}float no(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){vec3 d=normalize(p);float y=max(d.y,0.);vec3 k=mix(b,a,pow(smoothstep(0.,.62,y),.62));float m=max(dot(d,s),0.);k+=c*(smoothstep(.99965,.99985,m)*mix(3.,.9,n)+pow(m,900.)*1.2*(1.-n)+pow(m,14.)*.2*(1.-n*.8));if(n>0.){vec3 sd=d*130.,sc=floor(sd);float sh=h(sc.xy+sc.z*17.3);vec3 sf=fract(sd)-.5;k+=n*step(.985,sh)*smoothstep(.22,.02,length(sf))*smoothstep(.02,.3,d.y)*(.4+fract(sh*831.))*.9;}vec2 q=d.xz/(y+.16)*1.5;float f=no(q)*.5+no(q*2.1)*.27+no(q*4.3)*.15+no(q*9.)*.08;k=mix(k,mix(b,vec3(1.),.45*(1.-n)),smoothstep(.52,.8,f)*smoothstep(.03,.25,y)*.62);k=mix(k,rgG(b),smoothstep(0.,.12,-d.y));vec3 W_=b;if(rw>0.){W_=mix(b,vec3(.527,.692,.806),smoothstep(.0,.5,y));vec2 q_=d.xz/(y+.22)*1.15+3.7;float f_=no(q_)*.52+no(q_*2.2)*.27+no(q_*4.7)*.14+no(q_*10.)*.07;W_=mix(W_,vec3(.955,.965,.97),smoothstep(.45,.70,f_)*smoothstep(.015,.2,y)*.85);W_=mix(b,W_,rw);}/*云*/k=mix(k,W_,smoothstep(.62,.76,dot(b,vec3(.3,.59,.11))));gl_FragColor=linearToOutputTexel(vec4(k,1.));}`}));
+sky.renderOrder=-9;sky.frustumCulled=false;sc.add(sky);sky.onBeforeRender=()=>{sky.material.uniforms.rw.value=S.mode=='walk'?1:0;sky.material.uniformsNeedUpdate=true};
 
 /* ---------- 地形高度 ---------- */
 let base,DEM;const cells=new Map(),cellInfo=new Map();
@@ -636,8 +638,10 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-pt)/1000)
   if(keys.size||joy.x||joy.y)drive(dt);
   if(t-schT>(pend?60:260)&&(dirty||pend)){schT=t;placeCam();schedule()}
   if(!dirty)return;dirty--;placeCam();if(shDirty&&sun.castShadow){ren.shadowMap.needsUpdate=true;shDirty=false}ren.render(sc,cam);labels();window.CUI&&CUI.frame();if(t-mT>120&&!$('n').hidden){mT=t;mini()}$('cp').firstElementChild.style.transform=`rotate(${-S.yaw}deg)`}
+// 先用小底图出画面，再换成原尺寸
+async function full(ot){const ov=await get('over.webp','blob'),t=await tex(ov);overMat.map=t;ot.dispose();mapImg=await createImageBitmap(ov,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high'}).catch(()=>mapImg);wake(3)}
 async function start(){
-  const[b,ov,k,f,l,m,p]=await Promise.all([get('base.json'),get('over.webp','blob'),get('kit.json'),get('far.json'),get('lines.json'),get('landmarks.json'),get('props.json')]);U.mk.value=await tex(await get('mask.webp','blob'));U.mk.value.needsUpdate=true;prog(90);
+  const[b,ov,k,f,l,m,p,mk]=await Promise.all([get('base.bin'),get('over0.webp','blob'),get('kit.bin'),get('far.bin'),get('lines.bin'),get('landmarks.json'),get('props.json'),get('mask.webp','blob')]);U.mk.value=await tex(mk);U.mk.value.needsUpdate=true;prog(90);
   base=b;kit=k;lines=l;LM=m;props=p;DEM=Float32Array.from(new Int16Array(bin(b.dem)),v=>v/4);for(const c of b.cells)cellInfo.set(c[0]+'_'+c[1],c);
   const ot=await tex(ov);overMat=groundMat(ot,true);mapImg=await createImageBitmap(ov,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high'}).catch(()=>null);
   // 圆比数据范围大的地方，用镜像的底图补一圈，只在淡出的边缘里看得到
@@ -652,7 +656,7 @@ async function start(){
   const sec=(h,L)=>DIR.push([h,L]);
   sec('16 区',b.dist.map((d,i)=>[d.n,d.b.toLocaleString()+' 栋',()=>pickDist(i)]).sort((x,y)=>x[0].localeCompare(y[0],'zh')));sec('地标',LM.filter(l=>l.z.trim()&&l.q<4).map(l=>[l.z,l.e,()=>showLM(l)]));sec('街道乡镇',b.towns.slice().sort((x,y)=>x[0].localeCompare(y[0],'zh')).map(t=>[t[0],b.dist[t[4]].n,()=>flyTo({x:t[1],y:t[2],d:3200,p:38})]));
   for(const e of document.querySelectorAll('.nb'))e.textContent=b.total.toLocaleString();if(small)$('n').hidden=true;list();sync();size();setSun();S.x=HX;S.y=HY;S.dist=fitD();S.p=HP_;S.yaw=0;document.body.dataset.mode='orbit';
-  requestAnimationFrame(frame);setTimeout(()=>{document.body.dataset.ready='1';prog(100);$('ld').classList.add('x');document.body.classList.remove('ld');setTimeout(()=>{$('ld').hidden=true},600)},350)}
+  requestAnimationFrame(frame);setTimeout(()=>{full(ot).catch(()=>0);document.body.dataset.ready='1';prog(100);$('ld').classList.add('x');document.body.classList.remove('ld');setTimeout(()=>{$('ld').hidden=true},600)},350)}
 /* ---------- 给 ui/city-ui.js 用的接口 ---------- */
 // 经纬度与模型坐标（横轴墨卡托，原点 39.9073N 116.3914E）
 const E2=.00669437999014,EA=6378137,PH0=39.9073*D2,LA0=116.3914*D2,arcM=p=>EA*((1-E2/4-3*E2**2/64-5*E2**3/256)*p-(3*E2/8+3*E2**2/32+45*E2**3/1024)*Math.sin(2*p)+(15*E2**2/256+45*E2**3/1024)*Math.sin(4*p)-35*E2**3/3072*Math.sin(6*p));

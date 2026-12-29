@@ -175,7 +175,7 @@ function loop(t) {
   if (dirty) { draw(); CAT?.label(); }
 }
 try {
-  let n = 0; const get = async u => { const r = await fetch(u); if (!r.ok) throw Error('kit ' + r.status); const rd = r.body.getReader(), C = []; for (;;) { const {done, value} = await rd.read(); if (done) break; C.push(value); n += value.length; $('lp').textContent = `正在搬家具，已读取 ${Math.round(n / 1024)} KB`; } return JSON.parse(await new Blob(C).text()); };
+  let n = 0; const get = u => PK.get(u, k => { n += k; $('lp').textContent = `正在搬家具，已读取 ${Math.round(n / 1024)} KB`; });
   const [K1, K2] = await Promise.all([get(info.kit), get(flat.kitURL)]), kitOf = K => (g, name) => { if (!K[name]) throw Error('缺少零件 ' + name); for (const [m, geo] of kitMeshes(K[name])) add(g, geo, m, !/glass|clear/.test(m)); return g; }, kit = kitOf(K1);
   root = sofa; OBJ = room.build({reg, add, quad, bx, kit, at, sc: sofa, M}); caps.push({g: OBJ.cap, id: 'sofa', b: byId.sofa.rects[0]});
   const HIGH = '墙面 天花板 顶角线 灰紫色床幔 演唱会海报 墙上的卡片 三张节点图纸 窗边的一排小照片 窗户和卷帘盒 窗帘杆 白色纸灯笼 白色条纹纱帘 吸顶灯 门套 房门 柱子上挂的三个包 开关和插座 挂在柜门上的衣物'.split(' '); for (const g of items) if (HIGH.includes(g.userData.name)) g.userData.hi = 1; OBJ.lamp.userData.lamp = 1;

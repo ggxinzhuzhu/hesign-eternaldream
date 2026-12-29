@@ -66,5 +66,7 @@ function frame(){if(!E||!E.on())return;const used=[],seen=new Set(),NB=[...docum
 window.CUI={frame,width:()=>g.hidden||small()?0:g.offsetWidth+12};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(e.target.tagName))nm.click()});
 (async()=>{while(!window.CE||document.body.dataset.ready!=='1')await new Promise(r=>setTimeout(r,120));E=window.CE;E.dedupe(C.land.map(l=>l.at).filter(Boolean));try{const r=await fetch('ui/pins.json');if(r.ok)PINS=await r.json()}catch(e){}
- if(S.book&&innerWidth>1000)open_(tb);else head();E.sync();E.draw()})();
+ if(S.book&&innerWidth>1000)open_(tb);else head();E.sync();E.draw();
+ // 地址后面带 #建筑的图片名（例如 #cabins）时直接去那里
+ const to=()=>{const k=location.hash.slice(1),l=k&&C.land.find(l=>l.img===k);if(l){if(Q)quit();land(l)}};to();addEventListener('hashchange',to)})();
 }
