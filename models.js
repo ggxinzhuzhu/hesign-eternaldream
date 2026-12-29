@@ -51,9 +51,12 @@ function clouds(){const g=new T.Group,M=[0,1].map(v=>new T.SpriteMaterial({map:c
  g.userData.move=(t,op)=>{g.visible=op>.01;for(const x of M){x.opacity=op;x.color.setScalar(op)}for(const c of L){const a=t*.022*c.v;c.m.position.copy(c.p).multiplyScalar(Math.cos(a)*c.h).addScaledVector(c.d,Math.sin(a)*c.h)}};g.userData.move(0,1);return g}
 
 // 河流：贴着球面的细长带子，上游细、下游略粗，放大也不会糊
-function rivers(){const P=[],I=[],e=new V,u=new V;for(const s of RIVERS.split(';')){const a=s.split(',').map(Number),q=[],wd=[];let x=0,y=0;for(let i=0;i<a.length;i+=3){x+=a[i];y+=a[i+1];q.push(ll(y/40,x/40,1));wd.push(a[i+2])}if(q.length<2)continue;
-  const c=new T.CatmullRomCurve3(q,false,'centripetal'),n=(q.length-1)*3,b=P.length/3;for(let i=0;i<=n;i++){const t=i/n,k=t*(q.length-1),j=Math.min(q.length-2,Math.floor(k)),p=c.getPoint(t).normalize(),wi=.0055+.0021*(wd[j]+(wd[j+1]-wd[j])*(k-j));u.copy(c.getTangent(t));e.crossVectors(p,u).normalize();for(const m of[-1,1]){const v=p.clone().multiplyScalar(R*1.0008).addScaledVector(e,m*wi);P.push(v.x,v.y,v.z)}if(i)I.push(b+2*i-2,b+2*i-1,b+2*i,b+2*i,b+2*i-1,b+2*i+1)}}
- const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map(v=>v/R),3));g.setIndex(I);return new T.Mesh(g,new T.MeshLambertMaterial({color:EARTH.river,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}))}
+function rivers(){const P=[],O=[],I=[],e=new V,u=new V;for(const s of RIVERS.split(';')){const a=s.split(',').map(Number),q=[],wd=[];let x=0,y=0;for(let i=0;i<a.length;i+=3){x+=a[i];y+=a[i+1];q.push(ll(y/40,x/40,1));wd.push(a[i+2])}if(q.length<2)continue;
+  const c=new T.CatmullRomCurve3(q,false,'centripetal'),n=(q.length-1)*3,b=P.length/3;for(let i=0;i<=n;i++){const t=i/n,k=t*(q.length-1),j=Math.min(q.length-2,Math.floor(k)),p=c.getPoint(t).normalize(),wi=.0055+.0021*(wd[j]+(wd[j+1]-wd[j])*(k-j));u.copy(c.getTangent(t));e.crossVectors(u,p).normalize();for(const m of[-1,1]){P.push(p.x*R*1.0008,p.y*R*1.0008,p.z*R*1.0008);O.push(e.x*m*wi,e.y*m*wi,e.z*m*wi)}if(i)I.push(b+2*i-2,b+2*i-1,b+2*i,b+2*i,b+2*i-1,b+2*i+1)}}
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('off',new T.Float32BufferAttribute(O,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map(v=>v/R),3));g.setIndex(I);
+ // 飞近时把带子收窄，近看也是细线；颜色和旁边的海面同样处理
+ const m=new T.MeshLambertMaterial({color:EARTH.river,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});m.onBeforeCompile=s=>{s.uniforms.stand=stand;s.vertexShader='attribute vec3 off;uniform float stand;\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+off*mix(.4,1.,stand);');s.fragmentShader='uniform float stand;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb*=mix(.95,1.,stand);')};
+ const o=new T.Mesh(g,m);o.receiveShadow=true;return o}
 function globe(ready){
  const g=new T.Group,a=new Uint8Array(W*H*4);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x),o=((H-1-y)*W+x)*4;a[o]=near1[i]*255;a[o+1]=wide[i]*255;a[o+3]=255}
  const tM=new T.DataTexture(a,W,H,T.RGBAFormat);tM.minFilter=tM.magFilter=T.LinearFilter;tM.wrapS=T.RepeatWrapping;tM.needsUpdate=true;
@@ -153,8 +156,10 @@ const MINI={
   for(const[x,z]of[[-.42,-.28],[-.26,-.3],[.06,-.24],[.22,-.3],[.4,-.24],[.56,-.12],[.12,-.04],[.3,-.06],[.1,.16],[.28,.14],[.2,.62],[.66,.08],[.8,.2],[-.06,-.4],[.06,.38],[.34,.78],[.78,.42]])house(b,w,x,z,.12+rnd()*.03,wl[n%5],rf[n++%3],(rnd()-.5)*.6);
   // 钟楼
   b.add(box,'#c9bfae',-.12,.03,0,.13,.6,.13).add(box,'#e6dfd1',-.12,.63,0,.16,.03,.16).add(box,'#d8cfbf',-.12,.66,0,.12,.14,.12).add(box,'#e6dfd1',-.12,.8,0,.15,.02,.15).add(pyr,'#7d8a86',-.12,.82,0,.12,.28,.12);for(const y of[.2,.36,.52])w.add(box,'#ffd98a',-.12,y,.067,.03,.07,.01);w.add(box,'#fff1cf',-.12,.69,.062,.05,.08,.01);
-  // 你的房间：画大一些，方便点到
+  // 莱科小屋：画大一些，方便点到
   house(b,w,.5,.42,.3,'#f6ead2','#b8321a',-.35);b.add(box,'#c0623a',.56,.3,.36,.045,.13,.045);
+  // 埃尔纳山台上的毕设小木屋
+  b.add(new T.CylinderGeometry(.09,.19,.3,24),'#86b069',.62,.17,-.25);for(const[x,z,r]of[[.575,-.27,.3],[.665,-.26,-.3],[.62,-.2,.1]])b.add(box,'#c89a6a',x,.32,z,.042,.036,.054,r).add(gable,'#7d6350',x,.356,z,.054,.036,.064,r);
   // 小船和湖边的树
   sail(b,-.56,.042,.36,.5,1.15);sail(b,-.36,.042,.72,-.3,.8);
   for(const[x,z]of[[-.2,.1],[-.03,.28],[.03,.55],[.12,.82],[.62,.66],[.86,-.02],[-.62,-.38],[-.4,-.08]])tree(b,x,.03,z,.045,.2);
@@ -181,7 +186,7 @@ const MINI={
   b.add(box,'#8b8780',-.08,.034,.43,1.62,.006,.09);b.add(box,'#f0b93a',-.4,.05,.43,.3,.1,.065).add(box,'#f4ead2',-.4,.15,.43,.28,.02,.055);for(let i=-2;i<3;i++)w.add(box,'#ffe9b8',-.4+i*.054,.09,.465,.036,.04,.004);
   const wl=['#e8b56a','#e3a97a','#f0dcb4','#d98f6b','#efe3cd'];let n=0;
   for(const[x,z]of[[.32,-.28],[.5,-.24],[.36,-.08],[.78,-.12],[-.46,-.02],[-.64,.02],[-.82,.08],[.8,.1],[-.35,-.62],[-.12,-.78],[.1,-.7],[-.5,.84],[-.3,.88],[-.08,.88],[.14,.88],[.36,.84]])house(b,w,x,z,.13+(n%3)*.012,wl[n%5],['#b5532f','#a84a2c','#c0623a'][n++%3],0);
-  // 你的小屋：画大一些，方便点到
+  // 米兰小屋：画大一些，方便点到
   house(b,w,.55,.24,.26,'#f6ead2','#b8321a',-.3);b.add(box,'#c0623a',.6,.27,.19,.04,.12,.04);
   for(const[x,z]of[[-.9,-.12],[-.62,-.62],[-.78,-.52],[.12,-.5],[.22,.3],[.86,.34],[-.88,.3],[.6,.76],[.72,.62],[-.72,.62]])tree(b,x,.03,z,.045,.19);
   return[b,w]},
@@ -233,6 +238,8 @@ const MINI={
   b.add(box,'#b2583e',.08,P,-.1,.036,.17,.036).add(box,'#eadfc8',.08,P+.115,-.1,.042,.035,.042).add(cyl,'#eadfc8',.08,P+.17,-.1,.016,.03,.016).add(ball,'#eadfc8',.08,P+.2,-.1,.018,.018,.018);b.add(gable,'#e3cdb0',-.04,P,-.14,.17,.09,.08,.15);
   const tl=['#e58f7b','#7fb7ae','#efc66b','#d9d2c4','#9fb7d4','#e2a9b4','#c7d49a'];let n=0;for(let i=0;i<5;i++)for(let k=0;k<4;k++){const x=-.24+i*.15+(k%2)*.02,z=-.3-k*.15;if(x*x+z*z>.72||(i==0&&k==0))continue;const h=.09+((i*3+k*5)%4)*.025;b.add(box,tl[n%7],x,P,z,.1,h,.09).add(box,'#8f9696',x,P+h,z,.105,.01,.095);for(let y=P+.025;y<P+h-.02;y+=.036)for(const q of[-.03,0,.03])w.add(box,'#ffd98a',x+q,y,z-.046,.017,.018,.004);if(n%3==0)b.add(box,['#d8364a','#2fa36b','#f2c14a'][n/3%3|0],x+.045,P+h*.45,z-.075,.008,.06,.045);n++}
   for(const[x,z,h]of[[.56,-.46,.24],[.66,-.52,.3],[.52,-.6,.27],[-.38,-.62,.2],[-.44,-.76,.16]])tw(x,z,.065,h,.065,'#e0c9b4',.04);
+  // 鲤鱼门的海角潮音：盘旋上升的灯塔
+  b.add(cyl,'#d8cfbf',.71,P,-.44,.075,.02,.075);for(let i=0;i<22;i++){const a=i*.62,r=.052-i*.0013;b.add(box,'#!e6d3bd',.71+Math.cos(a)*r,P+.015+i*.0085,-.44+Math.sin(a)*r,.03,.014,.036,-a)}b.add(new T.CylinderGeometry(.018,.034,.2,16),'#!f6f1e6',.71,P+.1,-.44).add(cyl,'#!dc9b86',.71,P+.2,-.44,.024,.012,.024).add(cyl,'#!f3dc9f',.71,P+.212,-.44,.014,.03,.014).add(cone,'#!dc9b86',.71,P+.242,-.44,.022,.028,.022);
   // 天星小轮、红帆船和渡轮航迹
   const boat=(x,z,r,s)=>new T.Matrix4().makeRotationY(r).scale(new V(s,s,s)).setPosition(x,.025,z);
   for(const[x,z,r]of[[-.02,.07,1.2],[.44,-.04,.2]]){const f=boat(x,z,r,1);b.add(box,'#2f6b4c',0,0,0,.13,.022,.045,0,f).add(box,'#f4f1ea',0,.022,0,.11,.02,.04,0,f).add(box,'#2f6b4c',0,.042,0,.115,.006,.044,0,f).add(box,'#f4f1ea',0,.048,0,.05,.018,.028,0,f).add(cyl,'#e2b13c',0,.066,0,.007,.022,.007,0,f)}
