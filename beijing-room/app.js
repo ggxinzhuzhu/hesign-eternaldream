@@ -258,7 +258,7 @@ const blocked = (x, y) => x < .2 || x > L - .2 || y < .2 || y > W - .2 || goal.d
 let CAT = null, aim = null; // aim：叫猫过来时视线慢慢放低到的角度
 const catFree = (x, y) => x > .22 && x < L - .22 && y > .22 && y < W - .22 && !(goal.d1 && x > 4.36 && y < .95) && !SOLID.some(b => x > b[0] - .14 && x < b[1] + .14 && y > b[2] - .14 && y < b[3] + .14);
 const addCat = async () => {
-  CAT = await catRoom({T, sc, cam, orb, V, items, poke, calm, box, coarse, ren, ao: AO, free: catFree, bounds: [0, L, 0, W], start: [2.55, 1.75, 40],
+  CAT = await catRoom({seen:(k,p)=>OC.vis(k,p,.3),T, sc, cam, orb, V, items, poke, calm, box, coarse, ren, ao: AO, free: catFree, bounds: [0, L, 0, W], start: [2.55, 1.75, 40],
     nests: [{at: [1.62, 1.55], from: [2.42, 1.55], a: 200}, {at: [2.95, .47], from: [2.95, 1.1], a: 80, pose: 'loaf'}, {at: [1.35, 1.75], from: [1.4, 2.5], a: 60}],
     over: () => S.mode === 'orbit', walking: () => S.mode === 'walk', zone: () => null, eye: () => [pos[0], pos[1], yaw], toOver: () => place(0, 1), look: () => { aim = -34; if (calm) { pit = aim; aim = null; look(); } }}); APP.CAT = CAT; poke();
   for (const i of ['kc', 'kv', 'kf', 'kz']) $(i).addEventListener('click', () => { if (narrow() && kp) panel(kp); }); // 手机上收起面板，才看得见猫
@@ -290,8 +290,9 @@ J.addEventListener('pointerdown', e => { jd = 1; J.setPointerCapture(e.pointerId
 const tags = PLACES.map(([n, , , , p], i) => { if (!p) return; const b = document.createElement('button'), s = document.createElement('span'); b.className = 'w'; s.textContent = n; b.append(s, document.createElement('i')); b.onclick = () => place(i); $('wp').append(b); return [V(...p), b]; }).filter(Boolean);
 const dims = new T.Group, lm = new T.LineBasicMaterial({color: '#1d2022'}), dl = []; dims.visible = false; sc.add(dims);
 for (const [a, b, t] of [[[0, 3.85, .02], [L, 3.85, .02], '约 4.7 m'], [[5.0, 0, .02], [5.0, W, .02], '约 3.5 m'], [[.84, 2.35, .3], [2.065, 2.35, .3], '约 1.2 m'], [[.05, .37, 1.0], [.05, 1.56, 1.0], '约 1.19 m'], [[2.86, 2.44, .8], [3.42, 2.44, .8], '约 0.56 m']]) { dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(...a), V(...b)]), lm)); for (const p of [a, b]) { const q = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? [0, .08] : [.08, 0]; dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(p[0] - q[0], p[1] - q[1], p[2]), V(p[0] + q[0], p[1] + q[1], p[2])]), lm)); } const e = document.createElement('span'); e.className = 'dl'; e.textContent = t; e.hidden = true; $('wp').append(e); dl.push([V(...a.map((v, i) => (v + b[i]) / 2)), e]); }
+const OC = OCC(T, ren, sc, () => cam, () => dirty = 1, {screen: false});
 function labels() {
-  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
+  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && OC.vis(e, p, dy === '-50%' ? .3 : .6); e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
   for (const [p, e] of tags) put(p, e, S.tags && S.mode === 'orbit' && S.place === 0 && !S.roof, '-100%'); for (const [p, e] of dl) put(p, e, S.dims, '-50%');
 }
 
@@ -314,7 +315,7 @@ $('b0').onclick = () => S.mode === 'spot' ? spot(S.spot - 1) : place(S.place - 1
 /* ---------- 渲染 ---------- */
 let AO = null; const cmp = new EffectComposer(ren, new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: 4})); cmp.addPass(new RenderPass(sc, cam));
 if (!coarse) { const ao = new GTAOPass(sc, cam, 4, 4); ao.updateGtaoMaterial({radius: .25, distanceExponent: 1.2, thickness: .35, scale: 1, samples: 16}); ao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 16}); ao.blendIntensity = .8; cmp.addPass(ao); AO = ao; } cmp.addPass(new OutputPass);
-function draw() { if (AO) AO.normalMaterial.side = S.mode === 'orbit' && !S.roof ? T.FrontSide : T.DoubleSide; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); labels(); }
+function draw() { if (AO) AO.normalMaterial.side = S.mode === 'orbit' && !S.roof ? T.FrontSide : T.DoubleSide; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); OC.tick(); labels(); }
 let last = 0; function loop(t) {
   if (!APP.hold) requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt);
   if (fly) { fly.t = Math.min(1, fly.t + dt / .9); const k = ss(0, 1, fly.t); cam.position.lerpVectors(fly.a, fly.b, k); orb.target.lerpVectors(fly.c, fly.d, k); if (fly.t >= 1) fly = null; poke(); show(); } if (S.mode === 'orbit') orb.update();

@@ -155,8 +155,9 @@ J.addEventListener('pointerdown', e => { jd = 1; J.setPointerCapture(e.pointerId
 const tags = PLACES.map(([n, , , , p], i) => { if (!p) return; const b = document.createElement('button'), s = document.createElement('span'); b.className = 'w'; s.textContent = n; b.append(s, document.createElement('i')); b.onclick = () => place(i); $('wp').append(b); return [V(...p), b]; }).filter(Boolean);
 const dims = new T.Group, lm = new T.LineBasicMaterial({color: '#1d2022'}), dl = []; dims.visible = false; sc.add(dims);
 for (const [a, b, t] of [[[0, -.3, 0], [L, -.3, 0], '2.99 m'], [[L + .3, 0, 0], [L + .3, W, 0], '2.845 m'], [[-.12, -.12, 0], [-.12, -.12, H], '2.56 m'], [[IN.x0, .4, .02], [IN.x1, .4, .02], '净深 2.03 m'], [[2.6, IN.y0, .02], [2.6, IN.y1, .02], '净宽 2.02 m'], [[0, 1.3, .58], [IN.x0, 1.3, .58], '窗边墙厚 0.76 m']]) { dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(...a), V(...b)]), lm)); for (const p of [a, b]) { const q = Math.abs(a[0] - b[0]) > .1 ? [0, .05] : [.05, 0]; dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(p[0] - q[0], p[1] - q[1], p[2]), V(p[0] + q[0], p[1] + q[1], p[2])]), lm)); } const e = document.createElement('span'); e.className = 'dl'; e.textContent = t; e.hidden = true; $('wp').append(e); dl.push([V(...a.map((v, i) => (v + b[i]) / 2)), e]); }
+const OC = OCC(T, ren, sc, () => cam, () => dirty = 1, {screen: false});
 function labels() {
-  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
+  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && OC.vis(e, p, dy === '-50%' ? .3 : .6); e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
   tags.forEach(([p, e], i) => put(p, e, S.tags && (!S.low || !i) && !S.dims && S.mode === 'orbit' && S.place === 0, '-100%')); for (const [p, e] of dl) put(p, e, S.dims, '-50%');
 }
 
@@ -179,7 +180,7 @@ $('b0').onclick = () => S.mode === 'spot' ? spot(S.spot - 1) : place(S.place - 1
 /* ---------- 渲染 ---------- */
 let AO = null; const cmp = new EffectComposer(ren, new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: 4})); cmp.addPass(new RenderPass(sc, cam));
 if (!coarse) { const ao = new GTAOPass(sc, cam, 4, 4); ao.updateGtaoMaterial({radius: .25, distanceExponent: 1.2, thickness: .35, scale: 1, samples: 16}); ao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 16}); ao.blendIntensity = .8; cmp.addPass(ao); AO = ao; } cmp.addPass(new OutputPass);
-function draw() { face(); if (AO) AO.enabled = !S.line; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); labels(); }
+function draw() { face(); if (AO) AO.enabled = !S.line; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); OC.tick(); labels(); }
 let last = 0; function loop(t) {
   if (!APP.hold) requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt);
   if (fly) { fly.t = Math.min(1, fly.t + dt / .9); const k = ss(0, 1, fly.t); cam.position.lerpVectors(fly.a, fly.b, k); orb.target.lerpVectors(fly.c, fly.d, k); if (fly.t >= 1) fly = null; poke(); } if (S.mode !== 'walk') orb.update();

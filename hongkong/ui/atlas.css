@@ -25,3 +25,5 @@ body.bare #atl,body.bare #atm,body.ld #atl,body.roam #atl,body.roam #atm{display
 /* 作品页的说明面板不伸到底部工具条后面 */
 @media(min-width:761px){html body.atl:not(.roam) main#n{max-height:calc(100% - 184px)}}
 @media(min-width:761px) and (max-width:1340px){html body.atl:not(.roam) :is(#g,#n,#p,#t,#w,#k){max-height:calc(100% - 184px)}}
+/* 屏幕够宽时三个国家并排 */
+@media(min-width:1181px){#atm{width:min(920px,calc(100% - 210px))}#atm .cs{grid-template-columns:repeat(3,1fr)}}

@@ -264,8 +264,9 @@ J.addEventListener('pointerdown', e => { jd = 1; J.setPointerCapture(e.pointerId
 const tags = PLACES.map(([n, , , , p], i) => { if (!p) return; const b = document.createElement('button'), s = document.createElement('span'); b.className = 'w'; s.textContent = n; b.append(s, document.createElement('i')); b.onclick = () => place(i); $('wp').append(b); return [V(...p), b]; }).filter(Boolean);
 const dims = new T.Group, lm = new T.LineBasicMaterial({color: '#1d2022'}), dl = []; dims.visible = false; sc.add(dims);
 for (const [a, b, t] of [[[0, -.45, .02], [L, -.45, .02], '10 m'], [[-.35, 0, .02], [-.35, W, .02], '5.2 m'], [[0, 5.55, .02], [GX, 5.55, .02], '约 6.75 m'], [[1.12, 2.30, .77], [2.38, 2.30, .77], '1.26 m'], [[.63, .04, .84], [2.38, .04, .84], '1.75 m'], [[2.48, 4.62, .9], [4.33, 4.62, .9], '约 1.85 m']]) { dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(...a), V(...b)]), lm)); for (const p of [a, b]) { const q = Math.abs(a[0] - b[0]) > Math.abs(a[1] - b[1]) ? [0, .08] : [.08, 0]; dims.add(new T.Line(new T.BufferGeometry().setFromPoints([V(p[0] - q[0], p[1] - q[1], p[2]), V(p[0] + q[0], p[1] + q[1], p[2])]), lm)); } const e = document.createElement('span'); e.className = 'dl'; e.textContent = t; e.hidden = true; $('wp').append(e); dl.push([V(...a.map((v, i) => (v + b[i]) / 2)), e]); }
+const OC = OCC(T, ren, sc, () => cam, () => dirty = 1, {screen: false});
 function labels() {
-  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1; e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
+  const w = box.clientWidth, h = box.clientHeight, put = (p, e, on, dy) => { const q = p.clone().project(cam), v = on && q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && OC.vis(e, p, dy === '-50%' ? .3 : .6); e.hidden = !v; if (v) e.style.transform = `translate(-50%,${dy}) translate(${(q.x + 1) / 2 * w}px,${(1 - q.y) / 2 * h}px)`; };
   for (const [p, e] of tags) put(p, e, S.tags && S.mode === 'orbit' && S.place === 0 && !S.roof, '-100%'); for (const [p, e] of dl) put(p, e, S.dims, '-50%');
 }
 
@@ -288,7 +289,7 @@ $('b0').onclick = () => S.mode === 'spot' ? spot(S.spot - 1) : place(S.place - 1
 /* ---------- 渲染 ---------- */
 let AO = null; const cmp = new EffectComposer(ren, new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: 4})); cmp.addPass(new RenderPass(sc, cam));
 if (!coarse) { const ao = new GTAOPass(sc, cam, 4, 4); ao.updateGtaoMaterial({radius: .25, distanceExponent: 1.2, thickness: .35, scale: 1, samples: 16}); ao.updatePdMaterial({lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, radiusExponent: 1, rings: 2, samples: 16}); ao.blendIntensity = .8; cmp.addPass(ao); AO = ao; } cmp.addPass(new OutputPass);
-function draw() { if (AO) AO.normalMaterial.side = S.mode === 'orbit' ? T.FrontSide : T.DoubleSide; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); labels(); }
+function draw() { if (AO) AO.normalMaterial.side = S.mode === 'orbit' ? T.FrontSide : T.DoubleSide; if (shadow) { ren.shadowMap.needsUpdate = true; shadow = 0; } dirty = 0; cmp.render(); OC.tick(); labels(); }
 let last = 0; function loop(t) {
   if (!APP.hold) requestAnimationFrame(loop); const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt);
   if (fly) { fly.t = Math.min(1, fly.t + dt / .9); const k = ss(0, 1, fly.t); cam.position.lerpVectors(fly.a, fly.b, k); orb.target.lerpVectors(fly.c, fly.d, k); if (fly.t >= 1) fly = null; poke(); show(); } if (S.mode === 'orbit') orb.update();

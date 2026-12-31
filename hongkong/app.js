@@ -496,6 +496,7 @@ function stat(){$('st').textContent=busy?'正在加载附近的街区…':`全�
 
 /* ---------- 标签 ---------- */
 const pool=[],DN=[];
+const OC=OCC(T,ren,sc,()=>cam,()=>wake());
 function labels(){const out=[],W=innerWidth,H=innerHeight,d=S.mode=='orbit'?S.dist:camAlt()*4+800;const add=(t,x,y,h,c,f,pr,sub)=>out.push({t,x,y,h,c,f,pr,sub});
   if(layers.name){if(d>26000)base.dist.forEach((q,i)=>add(q.n,q.c[0],q.c[1],0,'ds',()=>pickDist(i),3-i*.01));else if(d>3500)for(const t of base.towns){if(Math.abs(t[1]-focus.x)<d*1.6&&Math.abs(t[2]-focus.y)<d*1.6&&(d<14000||t[3]>1))add(t[0],t[1],t[2],0,'tw',()=>flyTo({x:t[1],y:t[2],d:3200,p:38}),1-Math.hypot(t[1]-focus.x,t[2]-focus.y)/2e5)}}
   if(layers.lm&&d<130000)for(const l of LM){const lim=l.q==1?(small?36000:60000):l.q==2?16000:l.q==3?7000:l.q==4?1500:0;if(l.z.trim()&&!l.dd&&d<lim&&Math.hypot(l.x-focus.x,l.y-focus.y)<d*2.4)add(l.z,l.x,l.y,(l.ht||l.h||20)+d*.006,'lm',()=>showLM(l),l.q==1?4:2.5-l.q*.2)}
@@ -503,7 +504,7 @@ function labels(){const out=[],W=innerWidth,H=innerHeight,d=S.mode=='orbit'?S.di
   out.sort((a,b)=>b.pr-a.pr);const v=new T.Vector3(),used=[],wn=new Set();for(const e of $('wp').children)if(!e.hidden){wn.add(e.getAttribute('aria-label'));const r=e.getBoundingClientRect();used.push([r.left+r.width/2,r.bottom,r.width+6]);if(r.height>44)used.push([r.left+r.width/2,r.bottom-34,r.width+6])}let n=0;const max=small?16:34,L=small?0:0;
   for(const o of out){if(n>=max)break;if(wn.has(o.t))continue;const z=hAt(o.x,o.y)+o.h;v.set(o.x,z,-o.y).project(cam);if(v.z>1||v.z<-1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02)continue;const px=(v.x+1)/2*W,py=(1-v.y)/2*H,w=o.t.length*15+22;if(py<(small?70:20)||(!small&&px-w/2<200))continue;if(used.some(u=>Math.abs(u[0]-px)<(u[2]+w)/2&&Math.abs(u[1]-py)<30))continue;
     // 被山挡住的不显示
-    if(o.c!='ds'){let hid=false;const cx=cam.position.x,cy=-cam.position.z,cz=cam.position.y;for(let k=1;k<14;k++){const f=k/15;if(lerp(cz,z,f)<hAt(lerp(cx,o.x,f),lerp(cy,o.y,f))-4){hid=true;break}}if(hid)continue}
+    if(o.c!='ds'){let hid=false;const cx=cam.position.x,cy=-cam.position.z,cz=cam.position.y;for(let k=1;k<14;k++){const f=k/15;if(lerp(cz,z,f)<hAt(lerp(cx,o.x,f),lerp(cy,o.y,f))-4){hid=true;break}}if(hid||!OC.vis(o.c+o.t+o.x,v.set(o.x,z,-o.y),o.c=='tw'?150:o.c=='lm'?60:30))continue}
     used.push([px,py,w]);let e=pool[n];if(!e){e=document.createElement('button');e.addEventListener('click',()=>e._f());$('lbs').appendChild(e);pool.push(e)}e._f=o.f;if(e._t!=o.t){e.textContent=e._t=o.t}e.className='lb '+o.c;e.style.transform=`translate(${px.toFixed(1)}px,${py.toFixed(1)}px) translate(-50%,-100%)`;e.hidden=false;n++}
   for(;n<pool.length;n++)pool[n].hidden=true}
 
@@ -636,7 +637,7 @@ window.CE={get NV(){return NV},xy:(la,lo)=>{const p=(la-22.2935)*PI/180,l=(lo-11
  inside:(x,y)=>base.dist.some(d=>[d.p,...d.q].some(P=>{let q=false;for(let i=0,j=P.length-2;i<P.length;j=i,i+=2)if((P[i+1]>y)!=(P[j+1]>y)&&x<(P[j]-P[i])*(y-P[i+1])/(P[j+1]-P[i+1])+P[i])q=!q;return q})),
  ready:()=>loadIdx(),find:n=>{const q=n.trim().toLowerCase(),l=LM.find(l=>l.z.toLowerCase()==q);if(l)return[l.x,l.y];const p=(idx||[]).find(p=>p[0].toLowerCase()==q||p[1]&&p[1].toLowerCase()==q||p[5]&&p[5].toLowerCase()==q);return p?[p[3],p[4]]:null},
  here:()=>[focus.x,focus.y],draw:()=>wake(2),sync:()=>{sync();wake(2)},cur:()=>curLM,on:()=>!document.body.classList.contains('bare'),dist:()=>S.mode=='orbit'?S.dist:Math.max(40,camAlt()),
- px:(x,y,h)=>{_w.set(x,hAt(x,y)+h,-y);const d=_w.distanceTo(cam.position);_w.project(cam);return[(_w.x+1)/2*innerWidth,(1-_w.y)/2*innerHeight,_w.z,d]},
+ px:(x,y,h,k,r)=>{_w.set(x,hAt(x,y)+h,-y);const d=_w.distanceTo(cam.position),o=!k||OC.vis(k,_w,r);_w.project(cam);return[(_w.x+1)/2*innerWidth,(1-_w.y)/2*innerHeight,_w.z,d,o]},
  stop:()=>{fly=null;stopTour();$('i').hidden=true;select(null);mark(null)},site:i=>goLM(LM[i]),fly:(x,y,r)=>flyTo({nm:'收藏地点',x,y,d:r*1.7,p:36}),dedupe:N=>{for(const l of LM)if(N.some(n=>l.z.startsWith(n)))l.dd=1;wake()}};
 /* ---------- 主循环：画面不变时不重绘 ---------- */
 let pt=performance.now(),mT=0,qual=Q.px,slow=0;
@@ -645,7 +646,7 @@ function frame(t){requestAnimationFrame(frame);const dt=Math.min(.1,(t-pt)/1000)
   if(fly){fly.t=Math.min(1,fly.t+dt*1000/fly.ms);const k=fly.t<.5?4*fly.t**3:1-(-2*fly.t+2)**3/2,{a,b}=fly;S.x=lerp(a.x,b.x,k);S.y=lerp(a.y,b.y,k);S.dist=Math.exp(lerp(Math.log(a.d),Math.log(b.d),k))+fly.hi*Math.sin(PI*k);S.yaw=lerp(a.yaw,b.yaw,k);S.p=lerp(a.p,b.p,k);S.lh=fly.lh*k;if(fly.t>=1)fly=null;wake()}
   if(keys.size||joy.x||joy.y)drive(dt);
   if(t-schT>(pend?60:260)&&(dirty||pend)){schT=t;placeCam();schedule()}
-  if(!dirty)return;dirty--;placeCam();if(shDirty&&sun.castShadow){ren.shadowMap.needsUpdate=true;shDirty=false}ren.render(sc,cam);if(window.CUI)CUI.frame();labels();if(t-mT>120&&!$('n').hidden){mT=t;mini()}$('cp').firstElementChild.style.transform=`rotate(${-S.yaw}deg)`}
+  if(!dirty)return;dirty--;placeCam();if(shDirty&&sun.castShadow){ren.shadowMap.needsUpdate=true;shDirty=false}ren.render(sc,cam);OC.tick();if(window.CUI)CUI.frame();labels();if(t-mT>120&&!$('n').hidden){mT=t;mini()}$('cp').firstElementChild.style.transform=`rotate(${-S.yaw}deg)`}
 // 先用小底图出画面，再换成原尺寸
 async function full(ot){const ov=await get('over.webp','blob'),t=await tex(ov);overMat.map=t;ot.dispose();mapImg=await createImageBitmap(ov,{resizeWidth:2048,resizeHeight:2048,resizeQuality:'high'}).catch(()=>mapImg);wake(3)}
 async function start(){

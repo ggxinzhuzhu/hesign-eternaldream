@@ -8,6 +8,7 @@ heart:'M12 20S4 15 4 9.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 1
 const NS='http://www.w3.org/2000/svg',svg=(d,vb)=>{const s=document.createElementNS(NS,'svg'),p=document.createElementNS(NS,'path');s.setAttribute('viewBox',vb||'0 0 24 24');s.setAttribute('aria-hidden','true');s.setAttribute('class','ic');p.setAttribute('d',d);s.append(p);return s},ico=k=>svg(IC[k]||IC.pin);
 // ---- 本机记录：已点亮、导入的收藏。换版本时键名不要改
 const KEY='city-ui:'+C.id;let S={v:[],pins:[],show:1,book:1};try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+if(window.EN)S.v=S.v.map(EN);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S,(k,v)=>k==='_'?undefined:v))}catch(e){}};
 const root=document.body,small=()=>innerWidth<=760;
 // ---- 左栏入口
@@ -59,12 +60,14 @@ async function imp(t){let L=[],miss=0;if(/^\s*[[{]/.test(t)){const j=JSON.parse(
  const s=add(L);return miss?s.slice(0,-1)+`，${miss} 个没有坐标、按名字也没找到。`:s}
 // ---- 场景目标点：建筑、收藏、当前目标
 const W=new Map(),wEl=(l,f)=>{let e=W.get(l);if(e)return e;e=mk('button','w'+(f?' fav':''));const i=mk('i'),s=mk('span'),t=mk('em');i.append(ico(l.ic||(f?'star':'land')));s.append(l.n,t);e.append(i,s);e.t=t;e.setAttribute('aria-label',l.n);e.onclick=()=>f?goPin(l):(Q&&quit(),land(l));wp.append(e);W.set(l,e);return e};
-function frame(){if(!E||!E.on())return;const used=[],seen=new Set(),NB=[...document.querySelectorAll('.pm,.lb')].filter(e=>!e.hidden&&e.offsetParent!==null||getComputedStyle(e).position==='fixed'&&!e.hidden&&e.style.display!=='none').map(e=>e.getBoundingClientRect()).filter(r=>r.width),D=E.dist(),here=E.here(),put=(l,f)=>{const b=l.base||l,p=pos(b);if(seen.has(b))return;const q=E.px(p.x,p.y,b.h||(f?10:45)),far=q[3],on=tg&&(tg===b||tg.base===b);if(q[2]>1||q[0]<-20||q[1]<-20||q[0]>innerWidth+20||q[1]>innerHeight+20||f&&!on&&(D>5200||far>6500))return;
-  const cr=used.some(u=>Math.abs(u[0]-q[0])<30&&Math.abs(u[1]-q[1])<34);if(cr&&!on)return;const e=wEl(b,f),big=on||(f?D<900&&far<1500:D<5200&&far<9000)&&!used.some(u=>Math.abs(u[0]-q[0])<120&&Math.abs(u[1]-q[1])<34)&&!NB.some(r=>r.left<q[0]+70&&r.right>q[0]-70&&r.top<q[1]-30&&r.bottom>q[1]-62);used.push(q);seen.add(b);e.classList.toggle('min',!big);e.classList.toggle('tg',!!on);const m=Math.hypot(p.x-here[0],p.y-here[1]),t=on||m<60?'':m<950?Math.round(m/10)*10+' 米':(m/1000).toFixed(1)+' 公里';if(e.t.textContent!==t)e.t.textContent=t;e.hidden=false;e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-100%)`};
+function frame(){if(!E||!E.on())return;const used=[],seen=new Set(),NB=[...document.querySelectorAll('.pm,.lb')].filter(e=>!e.hidden&&e.offsetParent!==null||getComputedStyle(e).position==='fixed'&&!e.hidden&&e.style.display!=='none').map(e=>e.getBoundingClientRect()).filter(r=>r.width),D=E.dist(),here=E.here(),put=(l,f)=>{const b=l.base||l,p=pos(b);if(seen.has(b))return;const q=E.px(p.x,p.y,b.h||(f?10:45),b,f?25:60),far=q[3],on=tg&&(tg===b||tg.base===b);if(q[2]>1||q[0]<-20||q[1]<-20||q[0]>innerWidth+20||q[1]>innerHeight+20||f&&!on&&(D>5200||far>6500))return;
+  if(q[4]===false)return;const cr=used.some(u=>Math.abs(u[0]-q[0])<30&&Math.abs(u[1]-q[1])<34);if(cr&&!on)return;const e=wEl(b,f),big=on||(f?D<900&&far<1500:D<5200&&far<9000)&&!used.some(u=>Math.abs(u[0]-q[0])<120&&Math.abs(u[1]-q[1])<34)&&!NB.some(r=>r.left<q[0]+70&&r.right>q[0]-70&&r.top<q[1]-30&&r.bottom>q[1]-62);used.push(q);seen.add(b);e.classList.toggle('min',!big);e.classList.toggle('tg',!!on);const m=Math.hypot(p.x-here[0],p.y-here[1]),t=on||m<60?'':m<950?Math.round(m/10)*10+' 米':(m/1000).toFixed(1)+' 公里';if(e.t.textContent!==t)e.t.textContent=t;e.hidden=false;e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-100%)`};
  if(tg)put(tg,!C.land.includes(tg.base||tg)&&all().includes(tg));C.land.forEach(l=>put(l,0));if(S.show)all().forEach(l=>put(l,1));if(tg&&!seen.has(tg.base||tg))0;W.forEach((e,l)=>{if(!seen.has(l))e.hidden=true});
  const c=E.cur();if(c!==frame.c){frame.c=c;const l=c>=0&&C.land.find(l=>pos(l).i===c);if(l)light_(l)}}
 window.CUI={frame,width:()=>g.hidden||small()?0:g.offsetWidth+12};
 addEventListener('keydown',e=>{if(e.key.toLowerCase()==='j'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA/.test(e.target.tagName))nm.click()});
 (async()=>{while(!window.CE||document.body.dataset.ready!=='1')await new Promise(r=>setTimeout(r,120));E=window.CE;E.dedupe(C.land.map(l=>l.at).filter(Boolean));try{const r=await fetch('ui/pins.json');if(r.ok)PINS=await r.json()}catch(e){}
- if(S.book&&innerWidth>1000)open_(tb);else head();E.sync();E.draw()})();
+ if(S.book&&innerWidth>1000)open_(tb);else head();E.sync();E.draw();
+ // 地址后面带 #建筑的图片名（例如 #mushroom）时直接去那里
+ const to=()=>{const k=location.hash.slice(1),l=k&&C.land.find(l=>l.img===k);if(l){if(Q)quit();land(l)}};to();addEventListener('hashchange',to)})();
 }

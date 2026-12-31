@@ -1,0 +1,29 @@
+/* 右侧小条和小地图卡片，配合 ui/atlas.js。放在 skin.css 之后。 */
+#atl,#atm{background:var(--card);color:var(--ink);border:1px solid var(--edge);box-shadow:var(--fx);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);font-family:var(--font)}
+#atl{position:fixed;right:20px;top:84px;width:72px;z-index:3;border-radius:30px;padding:6px;display:flex;flex-direction:column;align-items:stretch;max-height:calc(100% - 104px);overflow:auto;scrollbar-width:none}
+#atl .mp{width:46px;height:46px;min-height:46px;padding:0;align-self:center;border:0;border-radius:50%;display:grid;place-items:center;flex:none}#atl .mp svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.4}#atl .mp[aria-expanded=true]{background:var(--pill);color:#fff}
+#atl small{font-size:12px;color:var(--dim);text-align:center;border-top:1px solid var(--line);margin:6px 4px 2px;padding-top:7px;flex:none}
+#atl .ct{display:grid;place-items:center;min-height:36px;border-radius:99px;font-size:15px;font-weight:450;color:var(--ink);text-decoration:none;flex:none;white-space:nowrap}#atl .ct[title]{font-size:13.5px}
+#atl a.ct:hover{background:#24282b12}#atl .ct[aria-current]{background:var(--pill);color:#fff}
+#atm{position:fixed;right:104px;top:84px;width:min(660px,calc(100% - 210px));max-height:calc(100% - 104px);overflow:auto;z-index:8;border-radius:26px;padding:14px 20px 18px;--card:#f7f7f7f2;scrollbar-width:thin}
+#atm header{display:flex;align-items:center;gap:8px}#atm h2{font-size:22px;font-weight:350;margin:0;flex:1}#atm .hm{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:0 16px;height:36px;line-height:34px;font-size:14px}#atm .hm:hover,#atm .x:hover{background:#24282b0f}
+#atm .x{width:36px;height:36px;min-height:36px;padding:0;border-radius:50%;font-weight:300;font-size:20px}
+#atm .cs{display:grid;grid-template-columns:1fr 1fr;gap:20px}#atm h3{font-size:14px;font-weight:500;color:var(--dim);margin:8px 0 6px}
+#atm .co>svg{display:block;width:100%;background:#d9e5ea;border-radius:18px;overflow:hidden}#atm .ld_{fill:#f3f2ee;stroke:#fff;stroke-width:1}
+#atm .ln_{stroke:#1d2022;stroke-width:1;fill:none}#atm circle{fill:#1d2022}#atm rect{fill:#fff;stroke:#1d2022;stroke-width:1}#atm text{font:450 14px var(--font);fill:#1d2022}#atm svg a{cursor:pointer}#atm svg a:hover rect{fill:#e9eef0}#atm svg .on rect{fill:#282c2f}#atm svg .on text{fill:#fff}
+#atm ul{list-style:none;margin:10px 0 0;padding:0}#atm li{border-top:1px solid var(--line);padding:4px 0 8px}#atm li:first-child{border:0}
+#atm .cn_{display:flex;align-items:center;justify-content:space-between;min-height:36px;font-size:17px;font-weight:450;color:var(--ink);text-decoration:none}#atm a.cn_::after{content:"›";color:var(--dim);font-size:20px}#atm a.cn_:hover{text-decoration:underline;text-underline-offset:4px}#atm .cn_ small{font-size:13px;color:var(--dim);font-weight:400}
+#atm .pj{display:flex;flex-direction:column;border-left:1px solid var(--line);margin-left:3px;padding-left:12px}#atm .pj a{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:32px;font-size:15px;color:var(--ink);text-decoration:none}#atm .pj a:hover{text-decoration:underline;text-underline-offset:3px}#atm .pj small{font-size:12.5px;color:var(--dim);flex:none}
+body.bare #atl,body.bare #atm,body.ld #atl,body.roam #atl,body.roam #atm{display:none}
+/* 右侧原有的面板让出小条的位置 */
+@media(min-width:761px){html body.atl:not(.roam) #n{right:104px}html body.atl:not(.roam) #i,html body.atl:not(.roam) #ud{right:398px}}
+@media(min-width:1181px){html body.atl:not(.roam) #i,html body.atl:not(.roam) #ud{right:450px}}
+@media(max-width:760px){
+#atl{right:12px;top:66px;width:52px;border-radius:50%;padding:2px;overflow:visible;z-index:2}#atl small,#atl .ct{display:none}
+#atm{left:12px;right:12px;top:66px;width:auto;max-height:calc(100% - 156px);padding:12px 16px 16px;--card:#f7f7f7fa}#atm .cs{grid-template-columns:1fr;gap:12px}}
+@media(prefers-reduced-transparency:reduce){#atm,#atl{--card:#f7f7f7}}
+/* 作品页的说明面板不伸到底部工具条后面 */
+@media(min-width:761px){html body.atl:not(.roam) main#n{max-height:calc(100% - 184px)}}
+@media(min-width:761px) and (max-width:1340px){html body.atl:not(.roam) :is(#g,#n,#p,#t,#w,#k){max-height:calc(100% - 184px)}}
+/* 屏幕够宽时三个国家并排 */
+@media(min-width:1181px){#atm{width:min(920px,calc(100% - 210px))}#atm .cs{grid-template-columns:repeat(3,1fr)}}
