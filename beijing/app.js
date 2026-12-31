@@ -13,7 +13,7 @@ const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
 
 const CITYN='北京全市',WPX=660,HX=0,HY=26000,HD=small?330000:250000,HP_=60,CENT=['市中心',0,1200,9500,0,1350,900];
 /* ---------- 加载进度 ---------- */
-const LD={sz:{"base.bin":584678,"kit.bin":357586,"far.bin":415122,"lines.bin":324845,"over0.webp":261724,"mask.webp":54250,"landmarks.json":16271,"props.json":36295},got:{},show:0};
+const LD={sz:{"base.bin":584678,"kit.bin":536053,"far.bin":415016,"lines.bin":324845,"over0.webp":259766,"mask.webp":54250,"landmarks.json":19540,"props.json":36295},got:{},show:0};
 const tot=Object.values(LD.sz).reduce((a,b)=>a+b);
 function prog(v){LD.show=Math.max(LD.show,v);const p=$('lp');p.setAttribute('stroke-dasharray',LD.show.toFixed(1)+' 200');$('lx').textContent=Math.floor(LD.show)+'%';$('ld').setAttribute('aria-valuenow',Math.floor(LD.show))}
 async function get(f,as='json'){
@@ -146,7 +146,7 @@ vec3 facadeO(){
     else if(t==7)r=C(222.,168.,58.);
     else if(t==3)r=a<.35?C(150.,176.,200.):a<.75?C(206.,208.,208.):C(176.,180.,182.);
     else if(t==0)r=a<.3?C(178.,120.,98.):a<.55?C(206.,200.,190.):C(180.,178.,174.);
-    else if(t==6)r=C(170.,180.,186.);else if(t==8)r=C(232.,240.,238.);else if(t==9)r=C(224.,220.,212.);
+    else if(t==6)r=C(170.,180.,186.);else if(t==8)r=C(232.,240.,238.);else if(t==9)r=C(224.,220.,212.);else if(t==10)r=C(226.,223.,214.);
     if(vR>1.5&&t!=8){float w=fwidth(vF.x*3.);r*=mix(.86+.14*step(.5,fract(vF.x*3.)),.93,smoothstep(.3,.8,w));}
     else r*=.93+.09*ns(vWp.xz*.6);
     return r;}
@@ -159,7 +159,7 @@ vec3 facadeO(){
   else if(t==4){w=mix(C(200.,194.,184.),C(214.,210.,204.),a);fh=3.2;cw=3.;ww=.3;wh=.4;}
   else if(t==6){w=a<.5?C(168.,184.,194.):C(196.,196.,190.);gl=mix(C(84.,116.,138.),C(110.,132.,140.),b);fh=4.;cw=1.7;ww=.86;wh=.80;}
   else if(t==7){w=C(158.,46.,36.);fh=max(vHt,4.);cw=4.2;ww=.62;wh=.5;gl=C(110.,34.,28.);}
-  else if(t==8)return C(222.,234.,232.);
+  else if(t==8)return C(222.,234.,232.);else if(t==10)return C(224.,220.,208.)*(.90+.10*step(.3,fract(y/2.6)));
   else if(t==9){w=C(214.,214.,208.);gl=C(96.,124.,140.);fh=9.;cw=4.5;ww=.9;wh=.86;}
   vec2 g=vec2(vF.x/cw,y/fh),f=fract(g),aa=fwidth(g);float lod=smoothstep(.3,.85,max(aa.x,aa.y));
   float win=bx(f.x,ww,aa.x)*bx(f.y,wh,aa.y);win=mix(win,ww*wh,lod)*step(0.,y)*(1.-smoothstep(vHt-.7,vHt-.5,y));
@@ -228,7 +228,7 @@ vec3 facadeD(vec3 vC,vec3 vA,vec2 vT,vec4 vW,vec3 vN,float vY){gU=fwidth(vW.x)+.
   m=0.;gM=max(gd*op*.8,.0);gH=.97;return c*(.88+.12*smoothstep(0.,2.,vY));}
  if(t<2.5&&far<.9){float w1=t==0.?(south?.2:.29):t==1.?.24:.14,h1=t==0.?(south?.28:.32):t==1.?.28:.27,h2=t==0.&&south?.84:.8,ck=t==0.&&gb&&!south?0.:t==0.&&south&&fract(k*.5+floor(sd*2.)*.5)>.4?0.:t==2.&&(H>30.||(mt==2.&&H>9.))?0.:1.;float o=bx(x,w1-.012,1.-w1+.012,wx)*bx(f,h1-.018,h2+.018,wy),in_=bx(x,w1+.014,.5-.008,wx)+bx(x,.5+.008,1.-w1-.014,wx);in_*=bx(f,h1+.02,h2-.02,wy);float fr=clamp(o-in_,0.,1.)*ck*(1.-far);c=mix(c,vec3(.80,.80,.78),fr);m*=1.-fr;}
  gM=m;c=mix(c,gl,m);c=mix(c,c*.8+.03,bx(vY,H-.45,H+1.,fwidth(vY)+.001));return c*(.86+.14*smoothstep(0.,7.,vY));}
-vec3 facade(){int t=int(vT+.5);if(uMode>.5||t==7||t==8)return facadeO();gEm=0.;float sd=vQ.w;
+vec3 facade(){int t=int(vT+.5);if(uMode>.5||t==7||t==8||t==10)return facadeO();gEm=0.;float sd=vQ.w;
  if(vR>.5){vec3 r=t==1?(sd<.42?vec3(.45,.29,.23):sd<.72?vec3(.50,.49,.47):vec3(.47,.37,.30)):t==3?vec3(.60,.66,.69):t==5?(mix(vec3(.38,.39,.39),vec3(.48,.485,.475),sd)):vec3(.532,.522,.503);r*=.93+.14*fract(sd*7.3);
   if(vR>1.5)r*=1.-.16*step(.82,fract(vF.x/.42))*(1.-smoothstep(.12,.4,fwidth(vF.x/.42)));else r*=.95+.08*ns(vWp.xz*.6);return pow(r,vec3(2.2));}
  vec3 c=facadeD(vCC,vAA,vec2(vQ.y,vQ.z+sd),vec4(vF.x,vQ.x,vHt,0.),vNw,vF.y);
@@ -338,6 +338,11 @@ function mask(c,s,v){const x=c.i*4+(s&3),y=c.jx*4+(s>>2);MK.image.data[(y*96+x)*
 function rec(c,i,poly){const D=poly?c.dp:c.dv,o=i*12;return{x:c.x0+D.getUint16(o,1)/65535*CS,y:c.y0+D.getUint16(o+2,1)/65535*CS,w:D.getUint16(o+4,1)/10,l:D.getUint16(o+6,1)/10,n:D.getUint16(o+4,1),A:D.getUint16(o+6,1),a:D.getUint8(o+8)/256*PI,h:h8(D.getUint8(o+9)),t:D.getUint8(o+10),d:D.getUint8(o+11)}}
 function buildSub(c,s){const o=c.sub[s]=[];const a=c.bs[s],b=c.bs[s+1],box=[],gab=[];
   for(let i=a;i<b;i++){const r=rec(c,i),t=r.t&15;(((t==1||t==5||t==7)&&r.l<20)?gab:box).push([r,i])}
+  if(!touch){const add=(r,i,u,v,w,l,h,t=4)=>{const cs=Math.cos(r.a),sn=Math.sin(r.a);box.push([{x:r.x+u*cs-v*sn,y:r.y+u*sn+v*cs,w,l,a:r.a,h:r.h+h,t},i,1])};
+    for(let k=box.length-1;k>=0;k--){const[r,i]=box[k],t=r.t&15;if(r.h<17||r.w<9||r.l<9||t>6||t==3||t==5)continue;const q=rnd(i*3.1+c.i*7+s),W=r.w,D=r.l;
+      if(t==0){const n=Math.max(1,Math.min(5,Math.round(Math.max(W,D)/24)));for(let e=0;e<n;e++){const f=((e+.5)/n-.5)*Math.max(W,D);W>D?add(r,i,f,D*.12,5.2,Math.min(6.5,D*.5),3.2):add(r,i,W*.12,f,Math.min(6.5,W*.5),5.2,3.2)}}
+      else if(r.h>95&&q>.45)add(r,i,0,0,W*.82,D*.82,r.h*.035+3,r.t),add(r,i,0,0,W*.5,D*.5,r.h*.05+7);
+      else{add(r,i,(q-.5)*W*.3,(q*7%1-.5)*D*.3,W*(.28+.2*q),D*.42,3.6+q*2);if(W>30||D>30)add(r,i,(.5-q)*W*.55,(.5-q)*D*.5,Math.min(9,W*.25),Math.min(7,D*.25),2.4)}}}
   for(const[L,u]of[[box,UB],[gab,UG]]){const n=L.length;if(!n)continue;const p=new Float32Array(n*3),d=new Float32Array(n*3),q=new Float32Array(n*2),m=new Float32Array(n*3);
     L.forEach(([r,i],k)=>{const cs=Math.cos(r.a),sn=Math.sin(r.a),z=hCell(c,r.x,r.y),hx=r.w/2,hy=r.l/2;let lo=z;for(const[e,f]of[[hx,hy],[-hx,hy],[hx,-hy],[-hx,-hy]])lo=Math.min(lo,hCell(c,r.x+e*cs-f*sn,r.y+e*sn+f*cs));lo-=.4;
       p.set([r.x,lo,-r.y],k*3);d.set([r.w,r.l,z+r.h-lo],k*3);q.set([cs,sn],k*2);m.set([r.t&15,seed(r.x,r.y,rnd(i*1.7+c.i*31+c.jx*57)),z-lo],k*3)});
@@ -517,7 +522,7 @@ function mini(){if(!mapImg||$('n').hidden)return;const c=$('mc'),r=c.clientWidth
 $('mc').addEventListener('click',e=>{const c=$('mc'),r=c.getBoundingClientRect(),[wx,wy,s]=mw(),q=Math.min(r.width,r.height),x=wx+(e.clientX-r.left-(r.width-q)/2)/q*s,y=wy-(e.clientY-r.top-(r.height-q)/2)/q*s;if(x<X0||y<Y0||x>X0+N*CS||y>Y0+N*CS)return;if(S.mode=='fly'){S.ex=x;S.ey=y;return wake(3)}flyTo({x,y,d:Math.min(S.dist,9000),p:42})});
 
 /* ---------- 信息卡、选择 ---------- */
-const TN=['住宅','低层住房','公共或办公建筑','厂房、仓库','小型建筑','平房、四合院','高层塔楼','古建筑','温室大棚','交通枢纽'],SRC=['地图标注的高度','按地图标注的层数换算','卫星影像估算，已校准','按附近建筑推定'];
+const TN=['住宅','低层住房','公共或办公建筑','厂房、仓库','小型建筑','平房、四合院','高层塔楼','古建筑','温室大棚','交通枢纽','台基'],SRC=['地图标注的高度','按地图标注的层数换算','卫星影像估算，已校准','按附近建筑推定'];
 function card(t,rows,text,en,btn){const i=$('i');$('ih').textContent=t;const d=$('dl');d.replaceChildren();for(const[a,b]of rows||[]){const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;d.append(x,y)}$('it').textContent=text||'';$('ie').textContent=en||'';$('it').hidden=!text;$('ie').hidden=!en;const g=$('ig');g.replaceChildren();for(const[n,f]of btn||[]){const b=document.createElement('button');b.textContent=n;b.addEventListener('click',f);g.append(b)}i.hidden=false}
 function showLM(l,noFly){card(l.z,[['英文名',l.e]],l.t,l.te,[['飞到这里',()=>goLM(l)]]);$('i').lang='zh-CN';if(!noFly)goLM(l)}
 let curLM=-1;function goLM(l){flyTo({nm:l.z,x:l.x,y:l.y,d:l.d,yaw:l.yaw,p:l.p,lh:(l.ht||0)*.35},1600);curLM=LM.indexOf(l);air=1;sync()}
