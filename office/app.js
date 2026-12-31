@@ -1,4 +1,4 @@
-// 纪家庙办公室。坐标（米）：x 从里墙到玻璃隔断再到外间，y 从门窗墙到水槽墙，z 向上。three 里是 (x, z, -y)。
+// 北京办公室。坐标（米）：x 从里墙到玻璃隔断再到外间，y 从门窗墙到水槽墙，z 向上。three 里是 (x, z, -y)。
 import * as T from 'three';
 import {OrbitControls} from './lib/controls/OrbitControls.js';
 import {EffectComposer} from './lib/postprocessing/EffectComposer.js';
