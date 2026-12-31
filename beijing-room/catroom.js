@@ -4,7 +4,7 @@ import {catLife} from './catlife.js';
 // o：{T, sc, cam, orb, V, items, free, bounds, nests, start, calm, over(), zone(), eye(), toOver(), poke(), box, ao}
 //   over() 是否俯瞰；zone() 返回 {id, rects} 或 null；eye() 返回 [x, y, 朝向度]；toOver() 切到俯瞰
 export async function catRoom(o) {
-  const {T, sc, cam, orb, V, box, poke, calm} = o, $ = i => document.getElementById(i), cat = await loadCat(T, 'cat.pk.bin', {quality: o.coarse ? .55 : 1}), rc = new T.Raycaster, down = new T.Vector3(0, -1, 0); sc.add(cat.root);
+  const {T, sc, cam, orb, V, box, poke, calm} = o, $ = i => document.getElementById(i), cat = await loadCat(T, 'cat10.pk.bin', {quality: o.coarse ? .55 : 1}), rc = new T.Raycaster, down = new T.Vector3(0, -1, 0); sc.add(cat.root);
   const height = (x, y) => { let h = null; for (const [a, b] of [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]]) { rc.set(V(x + a, y + b, 1.45), down); rc.far = 1.4; const q = rc.intersectObjects(o.items.filter(g => g.visible), true).find(q => q.object.visible); if (q) h = Math.max(h ?? 0, q.point.y); } rc.far = Infinity; return h == null ? null : h - .012; };
   const life = catLife({T, cat, free: o.free, bounds: o.bounds, nests: o.nests, start: o.start, height, calm});
   // 描边和地上的影子不参与环境光遮蔽，否则会糊出一圈黑
@@ -27,8 +27,8 @@ export async function catRoom(o) {
   $('kz').onclick = () => { zone(); life.sleep(); poke(); };
   for (const i of ['kc', 'kv', 'kz']) $(i).disabled = false;
   const api = {
-    // 按猫在屏幕上的大小决定画多少根毛
-    detail() { cat.detail(box.clientHeight * o.ren.getPixelRatio() / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.max(.3, cam.position.distanceTo(cat.root.position))); },
+    // 按猫在屏幕上的大小决定画多少根毛，按看它的角度换正面或侧面头型
+    detail() { cat.view(cam); cat.detail(box.clientHeight * o.ren.getPixelRatio() / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.max(.3, cam.position.distanceTo(cat.root.position))); },
     cat, life, ui, frame, height, leave() { if (watch) { watch = false; ui(); } },  speak, label,
     // 返回 true 表示这一帧要重画
     tick(dt) {

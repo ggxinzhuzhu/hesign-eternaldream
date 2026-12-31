@@ -1,10 +1,10 @@
-// 把猫接进一套房间模型：按钮、点选、标签、只在需要时重画。两个小屋共用。
+// 把猫接进一套房间模型：按钮、点选、标签、只在需要时重画。小屋页面共用。这份接的是写实长毛版（cat.bin）。
 import {loadCat} from './cat.js';
 import {catLife} from './catlife.js';
 // o：{T, sc, cam, orb, V, items, free, bounds, nests, start, calm, over(), zone(), eye(), toOver(), poke(), box, ao}
 //   over() 是否俯瞰；zone() 返回 {id, rects} 或 null；eye() 返回 [x, y, 朝向度]；toOver() 切到俯瞰
 export async function catRoom(o) {
-  const {T, sc, cam, orb, V, box, poke, calm} = o, $ = i => document.getElementById(i), cat = await loadCat(T, 'cat.bin'), rc = new T.Raycaster, down = new T.Vector3(0, -1, 0); sc.add(cat.root);
+  const {T, sc, cam, orb, V, box, poke, calm} = o, $ = i => document.getElementById(i), cat = await loadCat(T, 'cat10.pk.bin', {quality: o.coarse ? .55 : 1}), rc = new T.Raycaster, down = new T.Vector3(0, -1, 0); sc.add(cat.root);
   const height = (x, y) => { let h = null; for (const [a, b] of [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]]) { rc.set(V(x + a, y + b, 1.45), down); rc.far = 1.4; const q = rc.intersectObjects(o.items.filter(g => g.visible), true).find(q => q.object.visible); if (q) h = Math.max(h ?? 0, q.point.y); } rc.far = Infinity; return h == null ? null : h - .012; };
   const life = catLife({T, cat, free: o.free, bounds: o.bounds, nests: o.nests, start: o.start, height, calm});
   // 描边和地上的影子不参与环境光遮蔽，否则会糊出一圈黑
@@ -22,11 +22,13 @@ export async function catRoom(o) {
   }
   const ui = () => { const over = o.over(); if (!over) watch = false; $('kc').setAttribute('aria-pressed', watch); document.body.classList.toggle('cw', watch); $('kf').setAttribute('aria-pressed', follow); $('kf').disabled = !o.walking(); if (!o.walking() && follow) { follow = false; life.follow(null); $('kf').setAttribute('aria-pressed', false); } };
   $('kc').onclick = () => { if (watch) { watch = false; ui(); return; } if (!o.over()) o.toOver(); zone(); watch = true; frame(); ui(); };
-  $('kv').onclick = () => { zone(); let ok; if (o.over()) ok = life.come(orb.target.x, -orb.target.z); else { const [x, y, a] = o.eye(); ok = life.come(x, y, a); } speak(ok ? '喵' : '它现在过不来'); };
+  $('kv').onclick = () => { zone(); let ok; if (o.over()) ok = life.come(orb.target.x, -orb.target.z); else { const [x, y, a] = o.eye(); ok = life.come(x, y, a); if (ok) o.look?.(); } speak(ok ? '喵' : '它现在过不来'); };
   $('kf').onclick = () => { follow = !follow; life.follow(follow ? () => o.eye() : null); if (follow) speak('喵'); ui(); };
   $('kz').onclick = () => { zone(); life.sleep(); poke(); };
   for (const i of ['kc', 'kv', 'kz']) $(i).disabled = false;
   const api = {
+    // 按猫在屏幕上的大小决定画多少根毛，按看它的角度换正面或侧面头型
+    detail() { cat.view(cam); cat.detail(box.clientHeight * o.ren.getPixelRatio() / 2 / Math.tan(cam.fov * Math.PI / 360) / Math.max(.3, cam.position.distanceTo(cat.root.position))); },
     cat, life, ui, frame, height, leave() { if (watch) { watch = false; ui(); } },  speak, label,
     // 返回 true 表示这一帧要重画
     tick(dt) {
@@ -40,4 +42,4 @@ export async function catRoom(o) {
   };
   ui(); return api;
 }
-export const CAT_INFO = ['你的猫', '长毛黑白猫，身长约 50 厘米', '花纹照着五张照片画', '右耳偏白，左耳是黑的，后颈有一个小黑点，黑斑在右侧背上。大小是按普通成年猫估的。'];
+export const CAT_INFO = ['你的猫', '长毛黑白猫', '正脸照你指定的图，花纹照实拍', '点它可以摸一摸。它会自己走动、跳上床或沙发睡觉。大小是按普通成年猫估的。'];

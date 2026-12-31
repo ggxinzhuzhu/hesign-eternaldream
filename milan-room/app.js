@@ -128,7 +128,7 @@ J.addEventListener('pointerdown', e => { jd = 1; J.setPointerCapture(e.pointerId
 let CAT = null; // 组件在 cat.js（模型和动作）、catlife.js（找路和作息）、catroom.js（按钮和点选）
 const catFree = (x, y) => (ROOMS.some(q => q.rects.some(b => x > b[0] + .17 && x < b[1] - .17 && y > b[2] + .17 && y < b[3] - .17)) || flat.GATES.some((b, i) => (i === 4 || goal.door && anim.door > .6) && x > b[0] + (i === 4 ? 0 : .05) && x < b[1] - (i === 4 ? 0 : .05) && y > b[2] && y < b[3])) && !solids.some(b => x > b[0] - .11 && x < b[1] + .11 && y > b[2] - .11 && y < b[3] + .11);
 const addCat = async () => {
-  CAT = await catRoom({seen:(k,p)=>OC.vis(k,p,.3),T, sc, cam, orb, V, items, poke, calm, box, ao: AO, free: catFree, bounds: [-1.8, 4, -5.2, 3.4], start: [-.6, -2.6, 100],
+  CAT = await catRoom({ren,coarse,seen:(k,p)=>OC.vis(k,p,.3),T, sc, cam, orb, V, items, poke, calm, box, ao: AO, free: catFree, bounds: [-1.8, 4, -5.2, 3.4], start: [-.6, -2.6, 100],
     nests: [{at: [2.15, .45], from: [2.2, 1.1], a: 20}, {at: [2.2, 2.85], from: [2.0, 2.1], a: 190}, {at: [2.95, -2.75], from: [2.38, -2.76], a: 120}],
     over: () => S.mode === 'orbit', walking: () => S.mode === 'walk', zone: () => S.mode === 'orbit' && S.room !== 'all' ? {id: S.room, rects: cur().rects} : null, eye: () => [pos[0], pos[1], yaw], toOver: () => go('all') || mode('orbit')});
   window.APP.CAT = CAT; poke();
@@ -175,7 +175,7 @@ function loop(t) {
   if (S.mode === 'orbit') { orb.update(); }
   let ch = 0; for (const k in goal) { const d = goal[k] - anim[k]; if (d) { anim[k] = Math.abs(d) < .012 ? goal[k] : anim[k] + Math.sign(d) * Math.min(Math.abs(d), dt * 1.5); ch = k === 'cur' ? 2 : Math.max(ch, 1); } } if (ch) { pose(); if (ch === 2) light(); }
   if (CAT?.tick(dt)) dirty = 1;
-  if (dirty) { draw(); CAT?.label(); }
+  if (dirty) { CAT?.detail(); draw(); CAT?.label(); }
 }
 try {
   let n = 0; const get = u => PK.get(u, k => { n += k; $('lp').textContent = `正在搬家具，已读取 ${Math.round(n / 1024)} KB`; });
