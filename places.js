@@ -50,7 +50,7 @@ window.PLACES=[
  {id:'lugano',name:'Lugano',kind:'去过',lat:46.0037,lon:8.9511,dir:[1, -1],todo:1},
  {id:'berlin',name:'Berlin',kind:'去过',lat:52.52,lon:13.405,dir:[1, -1],todo:1},
  {id:'budapest',name:'Budapest',kind:'去过',lat:47.4979,lon:19.0402,dir:[1, -1],todo:1},
- {id:'greece',name:'希腊',kind:'去过',lat:39.07,lon:22.95,dir:[1, 1],todo:1,ask:'位置是大概的，具体哪座城市或岛待确认'},
+ {id:'athens',name:'Athens',kind:'去过',lat:37.9838,lon:23.7275,dir:[1,1],old:['greece'],todo:1},
  // 用户去过（2026-12-31），照片之后上传
  {id:'vitra',name:'Weil am Rhein',kind:'去过',lat:47.6025,lon:7.6185,dir:[-1,-1],links:[
   {t:'Vitra Campus',k:'园区',d:'建筑大师们设计的家具园区',u:'vitra/'}]},
@@ -97,7 +97,7 @@ window.COUNTRY=(m=>s=>m[s]||m[Object.keys(EN).find(k=>EN[k]==s)]||'其他')(Obje
 捷克:布拉格
 匈牙利:布达佩斯
 波兰:华沙
-希腊:雅典 希腊
+希腊:雅典
 丹麦:哥本哈根
 瑞典:斯德哥尔摩
 挪威:奥斯陆
